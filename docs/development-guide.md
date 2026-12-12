@@ -1,4 +1,7 @@
-# Portfolio Website - Claude Development Guide
+# Portfolio website development guide
+
+> Reference notes moved from an earlier root guide and not re-verified since. Where they differ from
+> [`AGENTS.md`](../AGENTS.md) or the code, follow those.
 
 ## Project Overview
 Full-stack portfolio website: React/TypeScript frontend + Go backend with 5 independent microservices running as separate processes (URL shortener, messaging, devpanel, visitor analytics, worker).

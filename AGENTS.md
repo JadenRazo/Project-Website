@@ -10,6 +10,8 @@ repairs; older code and routes are not permission for a redesign.
 - `frontend/`: React/Vite UI; its package manifest owns frontend commands.
 - `backend/cmd/` and `backend/internal/`: Go services and shared behavior; inspect
   the affected entry point and configuration before running it.
+- `docs/development-guide.md`: older reference notes on services, ports and
+  commands. This guide and the code win where they differ.
 - `scripts/ci/` and `.github/workflows/ci.yml`: existing build-debt ratchet and
   review checks. Never expand the broken baseline to conceal a regression;
   remove repaired packages from it.
