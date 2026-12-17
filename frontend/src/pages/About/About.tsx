@@ -558,7 +558,7 @@ const About: React.FC = () => {
     <>
       <SEO
         title="About Jaden Razo | Cloud & DevOps Engineer"
-        description="CompTIA A+ and Network+ certified cloud and DevOps engineer with hands-on systems administration experience and public AWS, Terraform, Go, and SRE work."
+        description="AWS and CompTIA certified cloud and DevOps engineer with hands-on systems administration experience and public AWS, Terraform, Go, and SRE work."
         path="/about"
       />
       <AboutContainer>
