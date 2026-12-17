@@ -225,7 +225,7 @@
     "eyebrow": "Engineering signal",
     "title": "Evidence over adjectives.",
     "intro": "I run RaizHost and build public cloud, reliability, and developer-tooling projects around one rule: architecture claims should resolve to code, tests, measurements, or an honest limitation.",
-    "details": "My strongest work sits where AWS infrastructure, secure delivery, observability, and operational ownership meet. I'm CompTIA A+ and Network+ certified and currently focused on cloud, DevOps, platform, and SRE roles."
+    "details": "My strongest work sits where AWS infrastructure, secure delivery, observability, and operational ownership meet. I hold the AWS Solutions Architect - Associate, CompTIA Security+, and CompTIA Network+ certifications, and I'm currently focused on cloud, DevOps, platform, and SRE roles."
   },
   "services-home": {
     "eyebrow": "Operating principles",
@@ -263,7 +263,7 @@
   "about-page": {
     "name": "Jaden Razo",
     "title": "Cloud & DevOps Engineer",
-    "intro": "CompTIA A+ and Network+ certified engineer with hands-on experience in end-user support, identity administration, and troubleshooting across Windows, macOS, and Linux. My public work focuses on AWS infrastructure, Terraform, secure delivery, observability, and reliability evidence that teams can inspect.",
+    "intro": "AWS Solutions Architect - Associate and CompTIA Security+ certified engineer with hands-on experience in end-user support, identity administration, and troubleshooting across Windows, macOS, and Linux. My public work focuses on AWS infrastructure, Terraform, secure delivery, observability, and reliability evidence that teams can inspect.",
     "image": null,
     "showImage": true
   },
@@ -338,7 +338,7 @@
     "text3edb27fb18c31017": "B.S Cloud Computing",
     "textdcf1f526b9df8e5e": "Western Governors University",
     "text88eb4301e717e2c5": "2025 - Expected 2026",
-    "text5af2e7d4c08d1b9b": "Focused on cloud computing, cybersecurity, and distributed systems. Currently pursuing AZ-104, AWS Solutions Architect Associate, and CompTIA Security+.",
+    "text5af2e7d4c08d1b9b": "Focused on cloud computing, cybersecurity, and distributed systems. Certifications: AWS Solutions Architect - Associate, AWS Cloud Practitioner, Microsoft Azure Fundamentals (AZ-900), CompTIA Security+, Network+, Cloud+, and A+, and LPI Linux Essentials. Currently pursuing AZ-104.",
     "text2d35d09539939757": "High School Diploma",
     "text7413103d02ed596c": "Sky Mountain High School",
     "text31736e4c0e0060e6": "Graduated with honors while participating in coding camps and volunteering projects. Developed strong foundation in programming fundamentals and problem-solving skills."
