@@ -100,12 +100,32 @@ func (s *Service) initializeDatabase() {
 	defer cancel()
 
 	err := s.db.ExecuteWithRetry(ctx, func(db *gorm.DB) error {
-		return db.AutoMigrate(&Incident{}, &StatusHistory{})
+		return ensureStatusTables(db)
 	})
 
 	if err != nil {
 		fmt.Printf("Warning: Failed to initialize database tables: %v\n", err)
 	}
+}
+
+// ensureStatusTables creates the status tables where they are missing and leaves existing ones alone.
+//
+// backend/schema.sql owns these tables and the view service_status_overview that reads
+// incidents.service and status_history.service. AutoMigrate on an existing table compares each
+// column with the Go type and issues ALTER COLUMN ... TYPE for every difference (varchar(255) in
+// the schema, text for a Go string). PostgreSQL refuses that while a view depends on the column
+// ("cannot alter type of a column used by a view or rule", SQLSTATE 0A000), so every start
+// logged a failed migration and counted a failure against the status database's circuit breaker.
+func ensureStatusTables(db *gorm.DB) error {
+	for _, model := range []interface{}{&Incident{}, &StatusHistory{}} {
+		if db.Migrator().HasTable(model) {
+			continue
+		}
+		if err := db.Migrator().CreateTable(model); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Service) RegisterHealthCheck(name string, check HealthCheck) {
