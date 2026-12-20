@@ -122,6 +122,10 @@ func ensureStatusTables(db *gorm.DB) error {
 			continue
 		}
 		if err := db.Migrator().CreateTable(model); err != nil {
+			// Another instance starting at the same moment may have created it first.
+			if db.Migrator().HasTable(model) {
+				continue
+			}
 			return err
 		}
 	}

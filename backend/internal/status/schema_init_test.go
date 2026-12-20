@@ -39,9 +39,23 @@ func (l *statementLog) altering() []string {
 	return out
 }
 
+// changing returns every recorded statement that creates, alters or drops something.
+func (l *statementLog) changing() []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	var out []string
+	for _, s := range l.seen {
+		u := strings.ToUpper(strings.TrimSpace(s))
+		if strings.HasPrefix(u, "CREATE ") || strings.HasPrefix(u, "ALTER ") || strings.HasPrefix(u, "DROP ") {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
 func openTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	db, err := gorm.Open(sqlite.Open("file::memory:?cache=shared&_pragma=foreign_keys(1)"), &gorm.Config{})
+	db, err := gorm.Open(sqlite.Open("file:"+t.Name()+"?mode=memory&cache=shared&_pragma=foreign_keys(1)"), &gorm.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,6 +130,39 @@ func TestEnsureStatusTablesLeavesSchemaOwnedTablesAlone(t *testing.T) {
 	}
 }
 
+// The start-up path itself, as NewService runs it: an existing schema must cost no ALTER, no breaker
+// failure and no degraded state. This fails if initializeDatabase goes back to AutoMigrate.
+func TestInitializeDatabaseOnSchemaOwnedTablesRecordsNoFailure(t *testing.T) {
+	db := openTestDB(t)
+	for _, stmt := range strings.Split(schemaOwnedTables, ";\n") {
+		if strings.TrimSpace(stmt) == "" {
+			continue
+		}
+		if err := db.Exec(stmt).Error; err != nil {
+			t.Fatalf("schema fixture: %v", err)
+		}
+	}
+	log := &statementLog{}
+	log.attach(t, db)
+
+	s := &Service{db: NewStatusDatabase(nil, db), originalDB: db}
+	s.initializeDatabase()
+
+	if got := log.altering(); len(got) != 0 {
+		t.Fatalf("start-up must not alter existing tables, got %q", got)
+	}
+	if stats := s.db.GetCircuitBreakerStats(); stats.Failures != 0 {
+		t.Fatalf("start-up recorded %d breaker failure(s): %v", stats.Failures, s.db.GetLastError())
+	}
+	if !s.db.IsHealthy() {
+		t.Fatalf("start-up left the status database %s: %v", s.db.GetStatusString(), s.db.GetLastError())
+	}
+	var n int64
+	if err := db.Raw("SELECT COUNT(*) FROM service_status_overview").Scan(&n).Error; err != nil {
+		t.Fatalf("the dependent view must still be readable: %v", err)
+	}
+}
+
 func TestEnsureStatusTablesCreatesMissingTables(t *testing.T) {
 	db := openTestDB(t)
 	if err := ensureStatusTables(db); err != nil {
@@ -129,8 +176,13 @@ func TestEnsureStatusTablesCreatesMissingTables(t *testing.T) {
 	if err := db.Create(&StatusHistory{Service: "api", Status: "operational"}).Error; err != nil {
 		t.Fatalf("created table is not usable: %v", err)
 	}
-	// A second call is a no-op.
+	// A second call issues no statement that creates or alters anything.
+	log := &statementLog{}
+	log.attach(t, db)
 	if err := ensureStatusTables(db); err != nil {
 		t.Fatalf("second call: %v", err)
+	}
+	if got := log.changing(); len(got) != 0 {
+		t.Fatalf("second call must change nothing, got %q", got)
 	}
 }
