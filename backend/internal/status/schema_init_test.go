@@ -163,6 +163,22 @@ func TestInitializeDatabaseOnSchemaOwnedTablesRecordsNoFailure(t *testing.T) {
 	}
 }
 
+// The same start-up path on a database with no status tables: they are created, and nothing is recorded as a failure.
+func TestInitializeDatabaseCreatesMissingTables(t *testing.T) {
+	db := openTestDB(t)
+	s := &Service{db: NewStatusDatabase(nil, db), originalDB: db}
+	s.initializeDatabase()
+
+	for _, model := range []interface{}{&Incident{}, &StatusHistory{}} {
+		if !db.Migrator().HasTable(model) {
+			t.Fatalf("start-up did not create the table for %T", model)
+		}
+	}
+	if stats := s.db.GetCircuitBreakerStats(); stats.Failures != 0 {
+		t.Fatalf("start-up recorded %d breaker failure(s): %v", stats.Failures, s.db.GetLastError())
+	}
+}
+
 func TestEnsureStatusTablesCreatesMissingTables(t *testing.T) {
 	db := openTestDB(t)
 	if err := ensureStatusTables(db); err != nil {
