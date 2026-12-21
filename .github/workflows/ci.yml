@@ -79,6 +79,7 @@ jobs:
           ./internal/codestats/projectpath
           ./internal/devpanel
           ./internal/performance/...
+          ./internal/status
 
   backend-build-ratchet:
     name: backend (build ratchet)
