@@ -507,6 +507,42 @@ const checks = {
       await close();
     }
   },
+  async "a guest in a card says it is awake, opens by day and keeps links out of the frame"() {
+    const counted = [];
+    const { page, errors, close } = await open("/card", {
+      colorScheme: "dark",
+      before: async (page) => {
+        page.on("request", (request) => {
+          if (request.url().includes("/visitor/")) counted.push(request.url());
+        });
+        await page.route("**/card", (route) =>
+          route.fulfill({
+            contentType: "text/html",
+            body: `<script>addEventListener("message", (event) => { document.title = event.data; });</script>
+              <iframe src="${base}/" style="width:1200px;height:800px"></iframe>`,
+          }),
+        );
+      },
+    });
+    await page.waitForFunction(() => document.title === "home:awake");
+    const guest = page.frames().find((frame) => frame !== page.mainFrame());
+    assert.equal(
+      await guest.evaluate(() => document.documentElement.dataset.look),
+      "light",
+    );
+    await guest.locator('.btn[href="#projects"]').click();
+    const [tab] = await Promise.all([
+      page.context().waitForEvent("page"),
+      guest.locator('a[href="/about"]').first().click(),
+    ]);
+    assert.equal(new URL(tab.url() === "about:blank" ? base + "/about" : tab.url()).pathname, "/about");
+    assert.equal(page.context().pages().length, 2, "a link inside the page opened a tab");
+    assert.equal(new URL(guest.url()).pathname, "/");
+    await page.waitForTimeout(4500);
+    assert.deepEqual(counted, []);
+    assert.deepEqual(errors, []);
+    await close();
+  },
 };
 
 const only = process.argv.slice(2);
