@@ -40,6 +40,13 @@ wakes up.
 - Every machine that does something works with the keyboard and says its result in
   words. The pit at the bottom is only for play and is hidden from screen readers.
 
+## Inside raizhost.com
+
+raizhost.com can open this page inside a card, so its visitors can use the machines
+there. `frontend/src/home/guest.ts` tells that page when this one is awake and opens
+links in a new tab. Such a page opens by day and is not counted as a visit. Which
+sites may do this is decided by the `frame-ancestors` header in CloudFront.
+
 ## Editing
 
 The owner's editor runs the same page in its preview. Texts update while typing,
