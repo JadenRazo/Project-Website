@@ -21,6 +21,13 @@ type EmailMessage struct {
 	Email   string
 	Subject string
 	Message string
+	// Key lets Resend drop a repeat of the same email, for example when its answer to us was lost.
+	Key string
+}
+
+// emailKey is the same for every try of one message, and another one for the same words a day later.
+func emailKey(message fingerprint, at time.Time) string {
+	return fmt.Sprintf("contact/%x/%d", message[:16], at.Unix())
 }
 
 func (cfg *EmailConfig) IsConfigured() bool {
@@ -72,8 +79,12 @@ func SendEmail(cfg *EmailConfig, msg *EmailMessage) error {
 
 	req.Header.Set("Authorization", "Bearer "+cfg.ResendAPIKey)
 	req.Header.Set("Content-Type", "application/json")
+	if msg.Key != "" {
+		req.Header.Set("Idempotency-Key", msg.Key)
+	}
 
-	client := &http.Client{Timeout: 10 * time.Second}
+	// Two tries and the database have to fit into the 29 seconds a request may take.
+	client := &http.Client{Timeout: 8 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
 		return fmt.Errorf("failed to send email request: %w", err)
