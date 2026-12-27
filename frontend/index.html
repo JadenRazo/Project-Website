@@ -42,7 +42,7 @@
       (function () {
         var root = document.documentElement;
         var preview = window.parent !== window && document.querySelector('meta[name="raizhost-preview-path"]');
-        var home = (preview ? preview.content : location.pathname) === '/';
+        var home = (preview ? preview.content : location.pathname).split(/[?#]/)[0] === '/';
         var files = /*home:files*/ { home: [], inner: [] };
         root.className = home ? 'page-home' : 'page-inner';
         if (home) {
@@ -55,6 +55,26 @@
           if (look === 'dark' || look === 'light') root.dataset.look = look;
           var dark = look ? look === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
           document.querySelector('meta[name="theme-color"]').content = dark ? '#2b2170' : '#ffc72c';
+        }
+        if (!home) {
+          // The other pages are built by their script. When it does not arrive, say so instead of showing nothing.
+          window.pageFailed = function () {
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', window.pageFailed);
+              return;
+            }
+            var place = document.getElementById('root');
+            if (place.firstElementChild) return;
+            place.innerHTML =
+              '<main class="page-failed"><h1>This page did not load.</h1><p><a href="">Try again</a> or <a href="/">open the home page</a>.</p></main>';
+          };
+          window.addEventListener(
+            'error',
+            function (event) {
+              if (event.target.tagName === 'SCRIPT' && event.target.type === 'module') window.pageFailed();
+            },
+            true
+          );
         }
         if (preview) return;
         files[home ? 'home' : 'inner'].forEach(function (file) {
@@ -74,6 +94,15 @@
       }
       .page-inner #root.home {
         display: none;
+      }
+      .page-failed {
+        padding: 20vh 24px;
+        color: #f3f5fa;
+        font: 18px/1.6 system-ui, sans-serif;
+        text-align: center;
+      }
+      .page-failed a {
+        color: inherit;
       }
     </style>
     <!--home:style-->

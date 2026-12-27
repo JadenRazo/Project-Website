@@ -1,3 +1,6 @@
+/** `/projects/` is the same page as `/projects`. */
+export const withoutSlash = (path: string) => path.replace(/(?!^)\/+$/, '');
+
 /** The app supplies only a relative site path. It never changes browser origin
  * or gives this website access to the authenticated parent document. */
 export function editorPreviewPath(): string | null {

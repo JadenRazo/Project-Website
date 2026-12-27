@@ -35,7 +35,7 @@ const page = render();
 if (!font) throw new Error('The home page has lost its typeface');
 if (home.some((one) => one.endsWith('.css'))) throw new Error(`Styles of other pages reach the home page: ${home}`);
 if (home.some((one) => /\/(three|animations)-/.test(one))) throw new Error(`The home page loads too much: ${home}`);
-if (css.includes('</style') || !page.includes('id="hi"')) throw new Error('The home page did not render');
+if (css.includes('</style') || !page.includes('id="top"')) throw new Error('The home page did not render');
 
 let html = readFileSync(file('build/index.html'), 'utf8');
 const put = (mark, value) => {

@@ -1,4 +1,4 @@
-import { memo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { memo, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import SiteText from '../components/website/SiteText';
 import { useSiteContent } from '../lib/site-content';
 import { Slope, useToy } from './parts';
@@ -27,6 +27,17 @@ export default function Contact() {
   const copy = useSiteContent()['contact-home'];
   const [form, setForm] = useState(EMPTY);
   const [state, setState] = useState<'open' | 'sending' | 'sent' | 'failed'>('open');
+  const [ready, setReady] = useState(false);
+  const fields = useRef<HTMLFormElement>(null);
+  const sending = state === 'sending';
+
+  /* The page can be read before this code runs. Until then the button is off, because the browser would put the message into
+     the address of the page. What someone has typed by then is taken over. */
+  useEffect(() => {
+    const typed = new FormData(fields.current!);
+    setForm((now) => ({ ...now, ...(Object.fromEntries(typed) as Partial<typeof EMPTY>) }));
+    setReady(true);
+  }, []);
 
   const change = ({ target }: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((now) => ({ ...now, [target.name]: target.value }));
@@ -34,11 +45,16 @@ export default function Contact() {
   };
   const send = async (event: FormEvent) => {
     event.preventDefault();
-    if (state === 'sending') return;
+    if (sending) return;
     setState('sending');
     try {
       const { api } = await import('../utils/apiConfig');
-      await api.post('/api/v1/contact', { ...form, subject: '' }, { skipAuth: true });
+      const answer = await api.post<{ success?: boolean }>(
+        '/api/v1/contact',
+        { ...form, subject: '' },
+        { skipAuth: true },
+      );
+      if (answer?.success === false) throw new Error('The message was refused');
       setForm(EMPTY);
       setState('sent');
       ref.current?.dispatchEvent(new Event(JUMP));
@@ -70,14 +86,22 @@ export default function Contact() {
             </a>
           </p>
         </div>
-        <form onSubmit={send}>
+        <form ref={fields} onSubmit={send}>
           <label>
             <SiteText entry="contact-home" name="nameLabel" />
-            <input name="name" autoComplete="name" required value={form.name} onChange={change} />
+            <input name="name" autoComplete="name" required readOnly={sending} value={form.name} onChange={change} />
           </label>
           <label>
             <SiteText entry="contact-home" name="emailLabel" />
-            <input name="email" type="email" autoComplete="email" required value={form.email} onChange={change} />
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              readOnly={sending}
+              value={form.email}
+              onChange={change}
+            />
           </label>
           <label className="full">
             <SiteText entry="contact-home" name="messageLabel" />
@@ -85,6 +109,7 @@ export default function Contact() {
               name="message"
               rows={4}
               required
+              readOnly={sending}
               value={form.message}
               onChange={change}
               data-rh-control="contact-home.messageHint"
@@ -95,11 +120,14 @@ export default function Contact() {
           <div className="sr" aria-hidden="true">
             <input name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={change} />
           </div>
-          <button className="btn sunny" type="submit" aria-disabled={state === 'sending'}>
+          <button className="btn sunny" type="submit" disabled={!ready} aria-disabled={sending}>
             <SiteText entry="contact-home" name="submitCta" />
           </button>
+          <noscript>
+            <p className="sent">This form needs JavaScript. Please write to the email address on this page.</p>
+          </noscript>
           <p className="sent" role="status">
-            {state === 'sending' && <SiteText entry="copy-home-contact-1" name="text286a3af7348e8312" />}
+            {sending && <SiteText entry="copy-home-contact-1" name="text286a3af7348e8312" />}
             {state === 'sent' && (
               <>
                 <b>
