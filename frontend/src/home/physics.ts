@@ -145,6 +145,14 @@ export class World {
       b.oa = b.a;
       if (b.away) continue;
       b.vy += this.gravity * dt;
+      // Never more than its own size in one step, or it could jump through a wall.
+      const most = (b.r * 0.9) / dt,
+        fast = b.vx * b.vx + b.vy * b.vy;
+      if (fast > most * most) {
+        const slower = most / Math.sqrt(fast);
+        b.vx *= slower;
+        b.vy *= slower;
+      }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.a += b.w * dt;
@@ -401,7 +409,9 @@ export class Sorter extends World {
 
 /* TicketHacker: three ways in, one queue. All of them roll down one track, turn at the wall and line up.
    The first one leaves when it is solved. */
-const inBox = (b: Ball) => b.x < 452 || b.y < 186;
+const inBox = (b: Ball) => b.y < 330 && (b.x < 452 || b.y < 186);
+/** Where a message leaves its pipe. */
+const MOUTH = 40;
 export interface InboxTell {
   open?(): void;
   shut?(): void;
@@ -410,6 +420,9 @@ export class Inbox extends World {
   private readonly gate: Wall;
   private readonly tell: InboxTell;
   private ask = false;
+  /** Messages still inside the pipes. They wait here while nobody looks, because the world stands still then. */
+  private readonly queue: { x: number; kind: Kind; after: number; out?: () => void }[] = [];
+  private waited = 0;
   constructor(tell: InboxTell = {}) {
     super({ gravity: 1300, bounce: 0.22 });
     this.tell = tell;
@@ -422,8 +435,28 @@ export class Inbox extends World {
     this.wall(392, 252, 480, 261);
     this.gate = this.wall(392, 196, 392, 252);
   }
-  send(x: number, kind: Kind) {
-    return this.drop(x, 40, { kind, vy: 40, r: 14 });
+  /** Messages on the track and in the pipes. */
+  get many() {
+    return this.balls.length + this.queue.length;
+  }
+  /** `after`: the seconds between this message and the one before it. `out` runs when it leaves the pipe. */
+  send(x: number, kind: Kind, after = 0, out?: () => void) {
+    this.queue.push({ x, kind, after, out });
+  }
+  // One at a time, and only when the mouth of the pipe is free. Two marbles in one place would push each other away.
+  private next(dt: number) {
+    const [first] = this.queue;
+    this.waited += dt;
+    if (!first || this.waited < first.after) return;
+    if (this.balls.some((b) => Math.hypot(b.x - first.x, b.y - MOUTH) < 28)) return;
+    this.queue.shift();
+    this.waited = 0;
+    this.drop(first.x, MOUTH, { kind: first.kind, vy: 40, r: 14 });
+    first.out?.();
+  }
+  protected override calm(dt: number) {
+    super.calm(dt);
+    if (this.queue.length) this.rest = 0;
   }
   private waiting() {
     return this.balls.filter((b) => b.x < 392 && b.y > 186);
@@ -452,7 +485,8 @@ export class Inbox extends World {
   settle(seconds: number) {
     for (let t = 0; t < seconds; t += 0.05) this.run(0.05);
   }
-  override step() {
+  override step(dt: number) {
+    this.next(dt);
     if (!this.gate.on) {
       const b = this.balls.find((one) => one.x > 394 && one.y > 186 && !one.solved);
       if (b) {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import SiteText from '../components/website/SiteText';
+import { useSiteContent } from '../lib/site-content';
 import type { Kind, Marbles } from './physics';
 import { startSlope, type Toy } from './toys';
 
@@ -13,6 +14,17 @@ export function useToy<T extends HTMLElement>(start: Toy) {
     return () => end.abort();
   }, [start]);
   return ref;
+}
+
+export type Part = 'about' | 'projects' | 'services' | 'contact';
+
+/** The link to a part of this page, or `instead` when the owner has taken that part out. */
+export function useWayTo() {
+  const sections = useSiteContent()['website-sections'];
+  return (part: Part, instead: string) =>
+    sections.some((one) => one.pageId === 'home' && !one.hidden && one.component === `authored:${part}`)
+      ? `#${part}`
+      : instead;
 }
 
 /** A link the owner can rename. */

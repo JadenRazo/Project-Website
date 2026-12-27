@@ -2115,8 +2115,7 @@ form .btn {
   .warm .warmth .fill {
     animation: none;
   }
-  .pause,
-  [data-shake] {
+  .pause {
     display: none;
   }
 }
