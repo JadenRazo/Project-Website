@@ -1,8 +1,9 @@
-import SiteText from '../../website/SiteText';
+import SiteText from '../website/SiteText';
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Play, RotateCcw, VolumeX } from "lucide-react";
-import type { ProjectFilm } from "../../../data/projectFilms";
+import type { ProjectFilm } from "../../data/projectFilms";
+import "./project-film-player.css";
 
 export const filmTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;

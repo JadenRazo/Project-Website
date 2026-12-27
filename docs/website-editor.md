@@ -8,7 +8,8 @@ The shared kit in `raizhost/editor` is exported from raizhost-app, with hashes.
 The home, About, Contact, Projects, Portfolio, Blog and Status routes support
 page metadata/navigation/visibility plus portable text/photo/button sections.
 The homepage's native sections can be reordered or removed. Interior route
-bodies remain native components with editable surrounding sections. Existing
+bodies remain native components with editable surrounding sections. The project
+films are part of the `/projects` body, not a section of their own. Existing
 route addresses remain stable, and application/API namespaces are reserved.
 New pages render through the React router. Design settings feed both CSS tokens
 and the existing styled-component theme, preserving original defaults when blank.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const engines = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const engine = process.env.ENGINE || "chromium";
-const base = process.env.PREVIEW_URL || "http://127.0.0.1:4190";
+const base = new URL("/projects", process.env.PREVIEW_URL || "http://127.0.0.1:4190").href;
 const browser = await engines[engine].launch({
   headless: true,
   args: engine === "chromium" ? ["--no-sandbox", "--disable-dev-shm-usage"] : [],
@@ -34,13 +34,14 @@ const open = async (width, rejectStartup = false) => {
     };
   }, rejectStartup);
   await page.goto(base, { waitUntil: "networkidle" });
+  await page.locator(".film-card").nth(5).waitFor();
   return page;
 };
 
 try {
   for (const width of [390, 1440]) {
     const page = await open(width);
-    const cards = page.locator(".project-card");
+    const cards = page.locator(".film-card");
     for (let index = 0; index < 6; index++) {
       await cards.nth(index).locator(".film-play").click();
       await playing(page);
@@ -61,7 +62,7 @@ try {
   page.on("request", request => {
     if (/\.(mp4|webm)(?:\?|$)/.test(request.url())) requests.push(request.url());
   });
-  const card = page.locator(".project-card").first();
+  const card = page.locator(".film-card").first();
   await card.locator(".film-play").click();
   await page.waitForTimeout(500);
   assert.equal(await card.locator(".film-recovery").count(), 0, "A startup rejection is not a file-loading error");
