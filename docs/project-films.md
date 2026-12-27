@@ -43,7 +43,7 @@ fails, or gives no answer within eight seconds, the page shows its own list.
 
 | Project | Source and boundary |
 | --- | --- |
-| RaizHost | Public site screenshots captured September 16, 2026; source-backed editor/publish diagrams. Architecture source `raizhost-architecture@ccdfe89d95f3935cd8051f54769d43b8aeb79b01`, a private repository, so the card links to the live status page instead. No customer editor session or production publish is shown. |
+| RaizHost | Public site screenshots captured December 26, 2026; source-backed editor/publish diagrams. Architecture source `raizhost-architecture@ccdfe89d95f3935cd8051f54769d43b8aeb79b01`, a private repository, so the card links to the live status page instead. No customer editor session or production publish is shown. |
 | CloudCostMCP | Actual CLI output at `96bab3231ee1f1e877e12a2d9d872741abd397a0`, using a sample Terraform `aws_instance.web`, `t3.small`, `us-east-1`, 730 hours/month. $24.18 is the captured estimate, including $9 synthetic egress, not a current quote or actual bill. Pricing metadata is in the raw evidence. |
 | TicketHacker | Actual dashboard at `2c2e0481e4a10e68bf1df555dc1e29a6a143cf8b`, with local intercepted sample API responses: inbox, high-priority filter, resolved ticket. The film visibly labels sample data; no backend or live messaging integration is demonstrated. |
 | llm-lint | Actual version 0.4.1 scan, rule, and fix-preview output from a disposable repository containing a tracked `.cursorrules`. The proposed repair is not applied. Configurable policy does not override required attribution. |
