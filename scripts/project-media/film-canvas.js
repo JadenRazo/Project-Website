@@ -349,7 +349,7 @@ window.createFilmRenderer = async function (images, evidence) {
     c.roundRect(x, y, w, h, 16)
     c.clip()
     if (id === 'raizhost' && P) {
-      c.drawImage(img, 0, 180, img.width, (img.width * h) / w, x, y, w, h)
+      c.drawImage(img, 0, 112, img.width, (img.width * h) / w, x, y, w, h)
     } else if (id === 'tickethacker' && P) {
       // Readable crops of the real UI. The filter and result are separate details.
       if (scene === 1) {

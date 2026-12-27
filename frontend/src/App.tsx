@@ -23,10 +23,8 @@ import AuthModal from './components/auth/AuthModal';
 import { useAuthStore } from './stores/authStore';
 import PageTransition from './components/navigation/PageTransition';
 import { useVisitorTracking } from './hooks/useVisitorTracking';
-import PortfolioLayout from './components/layout/PortfolioLayout';
 import ScrollProvider from './providers/ScrollProvider';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import PortfolioHome from './pages/PortfolioHome';
 import { websiteDesignVariables } from '../../raizhost/editor/website-kit';
 import { useSiteContent } from './lib/site-content';
 import { WebsiteDesign, WebsiteNavigation, WebsiteSections } from './components/website/Website';
@@ -86,17 +84,10 @@ function useWebsiteTheme() {
   } };
 }
 
-function PortfolioPage() {
-  const theme = useWebsiteTheme();
-
-  return (
-    <StyledThemeProvider theme={theme}>
-      <GlobalStyles theme={theme} />
-      <PortfolioLayout>
-        <PortfolioHome />
-      </PortfolioLayout>
-    </StyledThemeProvider>
-  );
+/** The home page is a document of its own (src/main.tsx), so the way there is a fresh load. */
+function OpenHome() {
+  useEffect(() => window.location.reload(), []);
+  return null;
 }
 
 function StandardLayout({ children }: { children: React.ReactNode }) {
@@ -139,7 +130,6 @@ function StandardLayout({ children }: { children: React.ReactNode }) {
 function AppContent() {
   const location = useLocation();
   const content = useSiteContent();
-  const isPortfolioHome = location.pathname === '/';
   const customPage = content['website-pages'].find(page => page.path === location.pathname && page.path !== '/');
 
   useVisitorTracking();
@@ -162,9 +152,7 @@ function AppContent() {
     }
   }, []);
 
-  if (isPortfolioHome) {
-    return <PortfolioPage />;
-  }
+  if (location.pathname === '/') return <OpenHome />;
   if (customPage) {
     const native = { 'page-about': <AboutPage />, 'page-contact': <Contact />, 'page-projects': <ProjectsPage />,
       'page-portfolio': <ProjectsPage />, 'page-blog': <BlogPage />, 'page-status': <Status /> };

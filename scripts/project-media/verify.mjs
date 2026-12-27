@@ -8,7 +8,7 @@ const { default: AxeBuilder } = await import(
   process.env.AXE_MODULE || "@axe-core/playwright"
 );
 const engine = process.env.ENGINE || "chromium";
-const base = process.env.PREVIEW_URL || "http://127.0.0.1:4190";
+const base = new URL("/projects", process.env.PREVIEW_URL || "http://127.0.0.1:4190").href;
 const out =
   process.env.EVIDENCE_DIR ||
   (await mkdtemp(join(tmpdir(), "project-media-qa-")));
@@ -59,9 +59,10 @@ try {
     });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base, { waitUntil: "networkidle" });
-    const cards = page.locator(".project-card");
+    await page.locator(".film-card").nth(5).waitFor();
+    const cards = page.locator(".film-card");
     const first = cards.first();
-    assert.equal(await cards.count(), 6, "Six existing project cards");
+    assert.equal(await cards.count(), 6, "Six film cards");
     assert.equal(
       await page.getByRole("tab").count(),
       0,
@@ -74,7 +75,7 @@ try {
     );
     assert.equal(
       await page
-        .locator("#contact")
+        .getByRole("contentinfo")
         .getByRole("link", { name: "LinkedIn", exact: true })
         .getAttribute("href"),
       "https://www.linkedin.com/in/JadenRazo",
@@ -86,15 +87,13 @@ try {
       true,
       `No overflow at ${width}`,
     );
-    // Follow the actual homepage CTA instead of jumping straight to the player.
-    await page
-      .getByRole("link", { name: "Watch the projects", exact: true })
-      .click();
-    await page.waitForTimeout(200);
+    // Arrive as a visitor does: the first film can be started without scrolling.
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+    const menu = await page.getByRole("navigation").first().boundingBox();
     const playBox = await first.locator(".film-play").boundingBox();
     assert.ok(
-      playBox.y >= 70 && playBox.y + playBox.height <= 900,
-      "Play control is visible after the homepage CTA",
+      playBox.y >= menu.y + menu.height && playBox.y + playBox.height <= 900,
+      "The first Play control is visible on arrival, below the menu",
     );
     await page.screenshot({ path: `${out}/${engine}-${width}-showcase.png` });
     await first.screenshot({ path: `${out}/${engine}-${width}-card.png` });
@@ -105,7 +104,7 @@ try {
       "Browsing all six cards must not download video",
     );
     const axe = await new AxeBuilder({ page })
-      .include("#projects")
+      .include("#films")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     assert.deepEqual(
@@ -205,7 +204,7 @@ try {
       keyboard: true,
       focus: true,
       overflow: false,
-      heroLinkShowsPlay: true,
+      firstPlayVisibleOnArrival: true,
       videoInsideEveryCard: true,
       oneActivePlayer: true,
       selectionCleanup: true,
@@ -219,8 +218,9 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
     await isolate(page);
     await page.goto(base, { waitUntil: "networkidle" });
+    await page.locator(".film-card").nth(5).waitFor();
     for (let i = 0; i < 6; i++) {
-      const card = page.locator(".project-card").nth(i);
+      const card = page.locator(".film-card").nth(i);
       await card.locator(".film-frame").scrollIntoViewIfNeeded();
       await card.locator(".film-play").click();
       await playing(page);
@@ -249,7 +249,8 @@ try {
   });
   await isolate(page);
   await page.goto(base, { waitUntil: "networkidle" });
-  const first = page.locator(".project-card").first();
+  await page.locator(".film-card").nth(5).waitFor();
+  const first = page.locator(".film-card").first();
   await first.locator(".film-frame").scrollIntoViewIfNeeded();
   await first.locator(".film-play").click();
   await playing(page);
@@ -285,7 +286,7 @@ try {
   await playing(page);
   const detached = await page.locator("video").elementHandle();
   await page.route(mediaPattern, (route) => route.abort("failed"));
-  const second = page.locator(".project-card").nth(1);
+  const second = page.locator(".film-card").nth(1);
   await second.locator(".film-frame").scrollIntoViewIfNeeded();
   await second.locator(".film-play").click();
   await second
@@ -334,7 +335,7 @@ try {
     await gate;
     await route.continue();
   });
-  const third = page.locator(".project-card").nth(2);
+  const third = page.locator(".film-card").nth(2);
   await third.locator(".film-frame").scrollIntoViewIfNeeded();
   await third.locator(".film-play").click();
   await third.getByText("Loading video…").waitFor();
@@ -360,6 +361,51 @@ try {
     delayedResponseCancellation: true,
   });
   await page.close();
+
+  // The project list comes from a server. The films and a complete page must
+  // not depend on its answer, and no project may stand on the page twice.
+  const entry = (name, repo_url) => ({
+    id: name, name, repo_url, description: name, tags: [], status: "active",
+  });
+  const answers = {
+    list: (route) => route.fulfill({ json: { projects: [
+      entry("Listed only", "https://github.com/JadenRazo/listed-only"),
+      entry("Profile only", ""),
+      entry("CloudCostMCP", "https://github.com/JadenRazo/CloudCostMCP"),
+      entry("SRE Reference App", "https://github.com/JadenRazo/sre-reference-app/"),
+    ] } }),
+    "error page": (route) => route.fulfill({ status: 503, body: "unavailable" }),
+    "page instead of data": (route) =>
+      route.fulfill({ contentType: "text/html", body: "<!doctype html>" }),
+    "no connection": (route) => route.abort("failed"),
+    silence: () => {},
+  };
+  await Promise.all(Object.entries(answers).map(async ([name, answer]) => {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.route("**/api/**", answer);
+    await page.goto(base, { waitUntil: "load" });
+    await page.locator(".film-card").nth(5).waitFor();
+    const list = page.locator("[data-projects-grid]");
+    // A server that never answers is given up after eight seconds.
+    await list.waitFor({ timeout: name === "silence" ? 12000 : 6000 });
+    const titles = await list.getByRole("heading").allTextContents();
+    if (name === "list")
+      assert.deepEqual(titles, ["Listed only", "Profile only"], "Filmed projects are not listed again");
+    else assert.equal(titles.length, 5, `Own list after: ${name}`);
+    assert.equal(await page.locator(".film-card").count(), 6);
+    await page.close();
+  }));
+  results.push({ completeWithoutServer: Object.keys(answers), noProjectTwice: true });
+
+  // An address may name one film, although the page itself loads on demand.
+  const linked = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await isolate(linked);
+  await linked.goto(`${base}#film-llm-lint`, { waitUntil: "networkidle" });
+  await linked.waitForTimeout(600);
+  const top = (await linked.locator("#film-llm-lint").boundingBox()).y;
+  assert.ok(top > 60 && top < 200, `The named film is at the top of the window, not at ${top}`);
+  results.push({ addressOpensFilm: true });
+  await linked.close();
   await writeFile(
     `${out}/results-${engine}.json`,
     JSON.stringify(results, null, 2) + "\n",

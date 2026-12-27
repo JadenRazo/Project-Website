@@ -39,18 +39,18 @@ const stories = [
     kind: 'Product & architecture tour',
     duration: 24,
     tags: ['AWS', 'CloudFront', 'S3', 'GitHub Actions'],
-    evidenceUrl: 'https://github.com/JadenRazo/raizhost-architecture',
-    evidenceLabel: 'Architecture',
+    evidenceUrl: 'https://status.raizhost.com',
+    evidenceLabel: 'Live status',
     liveUrl: 'https://raizhost.com',
     liveLabel: 'Explore the site',
     sourceNote:
-      'Public website capture, September 2026. Publishing is a source-backed architecture walkthrough; no customer account or production publish is shown.',
+      'Public website capture, December 2026. Publishing is a source-backed architecture walkthrough; no customer account or production publish is shown.',
     chapters: [
       {
         at: 0,
         title: 'The experience',
         description:
-          'A visitor explores the RaizHost website and its examples. The film shows the public site, captured in September 2026.',
+          'A visitor explores the RaizHost website and its examples. The film shows the public site, captured in December 2026.',
       },
       {
         at: 8,
@@ -62,7 +62,7 @@ const stories = [
         at: 16,
         title: 'The delivery',
         description:
-          'Publishing creates a commit in the client’s repository. Its workflow builds the site, updates S3, and invalidates CloudFront. The public architecture record explains the boundaries.',
+          'Publishing creates a commit in the client’s repository. Its workflow builds the site, updates S3, and invalidates CloudFront. The state of the live platform is public at status.raizhost.com.',
       },
     ],
   },
@@ -247,3 +247,10 @@ export const projectFilms: ProjectFilm[] = stories.map((story) => ({
   ...descriptions[story.id as keyof typeof descriptions],
   ...assets[story.id as keyof typeof assets],
 }))
+
+const filmRepositories = new Set(projectFilms.flatMap(({ evidenceUrl }) =>
+  evidenceUrl.match(/^https:\/\/github\.com\/[^/]+\/[^/]+/)?.[0].toLowerCase() ?? []))
+
+/** A list beside the films leaves out the projects that a film already shows. */
+export const hasProjectFilm = (repositoryUrl: string) =>
+  filmRepositories.has(repositoryUrl.toLowerCase().replace(/\/+$/, ''))

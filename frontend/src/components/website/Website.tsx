@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSiteContent } from '../../lib/site-content';
 import { WEBSITE_ENTRIES, isWebsiteLink, websiteDesignVariables, type WebsitePage } from '../../../../raizhost/editor/website-kit';
-import '../../../../raizhost/editor/website.css';
 
 export function WebsiteDesign() {
   const document = useSiteContent();
@@ -15,7 +14,7 @@ export function WebsiteDesign() {
   if (vars['--rh-font']) css += 'body,h1,h2,h3,h4,p,a,button,input,textarea{font-family:var(--rh-font)!important}';
   if (vars['--rh-content-width']) css += '[data-rh-native] .container,[data-rh-native] .max-w-7xl,[data-rh-native] .portfolio-container{max-width:var(--rh-content-width)}';
   if (vars['--rh-section-space']) css += '[data-rh-native]>section{padding-block:var(--rh-section-space)}';
-  if (vars['--rh-radius']) css += '[data-rh-native] .project-card,[data-rh-native] .btn-primary,[data-rh-native] input,[data-rh-native] textarea{border-radius:var(--rh-radius)}';
+  if (vars['--rh-radius']) css += '[data-rh-native] .project-card,[data-rh-native] .film-card,[data-rh-native] .btn-primary,[data-rh-native] input,[data-rh-native] textarea{border-radius:var(--rh-radius)}';
   return <style data-rh-website-design>{css}</style>;
 }
 

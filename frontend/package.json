@@ -69,8 +69,10 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
-    "build": "tsc -b && vite build",
-    "build:prod": "NODE_ENV=production NODE_OPTIONS='--max-old-space-size=3092' vite build",
+    "build": "tsc -b && npm run build:site",
+    "build:site": "vite build && vite build --ssr src/home/prerender.tsx --outDir node_modules/.cache/home-prerender && node scripts/prerender-home.mjs",
+    "build:prod": "NODE_ENV=production NODE_OPTIONS='--max-old-space-size=3092' npm run build:site",
+    "home:first-picture": "node --experimental-strip-types scripts/home-first-picture.mjs",
     "preview": "vite preview",
     "serve": "serve -s build",
     "start:prod": "serve -s build -l 80",

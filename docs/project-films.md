@@ -1,11 +1,19 @@
-# Homepage project films
+# Project films
 
-The homepage keeps the six projects on the deployed September 16, 2026 site:
-RaizHost, CloudCostMCP, TicketHacker, llm-lint, SRE Reference App, and SRE Landing
-Zone. Each has a 24-second, silent film with three eight-second chapters. Videos
-occupy the media slots in the homepage's alternating Featured Projects cards,
-after About. There is no separate tabbed video stage. Each card pairs its film
-with the project's description, technologies, evidence, and inquiry links.
+`/projects` shows six projects as films: RaizHost, CloudCostMCP, TicketHacker,
+llm-lint, SRE Reference App, and SRE Landing Zone. Each has a 24-second, silent
+film with three eight-second chapters. The film cards are the first part of the
+page, above the list of other projects. There is no separate tabbed video stage.
+Each card pairs its film with the project's description, technologies, evidence,
+and inquiry links. `/projects#film-llm-lint` opens the page at that film; the
+part after `#film-` is the film's `id` in `frontend/src/data/projectFilms.ts`.
+
+The section is `frontend/src/components/projects/ProjectFilms.tsx`; the player and
+its styles stand beside it. The frame around a film uses the colours of the page.
+
+The list below the films comes from the projects API and leaves out every project
+whose repository a film already shows. The films need nothing from that API. If it
+fails, or gives no answer within eight seconds, the page shows its own list.
 
 ## Viewing contract
 
@@ -26,15 +34,16 @@ with the project's description, technologies, evidence, and inquiry links.
   fallback. Only one format/composition is downloaded. Both are silent, 30 fps.
 - Every distributed asset has a content hash in its URL, including posters and
   WebVTT descriptions. Long-lived immutable caching is safe for these paths.
-- Browser checks follow the real homepage CTA and require the first Play control
-  to land inside the viewport. They also scroll all six cards before playing and
-  verify there are no video requests, then verify cross-card player cleanup.
+- Browser checks open `/projects` and require the first Play control to be inside
+  the viewport on arrival, below the menu. They also scroll all six cards before
+  playing and verify there are no video requests, then verify cross-card player
+  cleanup.
 
 ## What the films show
 
 | Project | Source and boundary |
 | --- | --- |
-| RaizHost | Public site screenshots captured September 16, 2026; source-backed editor/publish diagrams. Architecture source `raizhost-architecture@ccdfe89d95f3935cd8051f54769d43b8aeb79b01`. No customer editor session or production publish is shown. |
+| RaizHost | Public site screenshots captured December 26, 2026; source-backed editor/publish diagrams. Architecture source `raizhost-architecture@ccdfe89d95f3935cd8051f54769d43b8aeb79b01`, a private repository, so the card links to the live status page instead. No customer editor session or production publish is shown. |
 | CloudCostMCP | Actual CLI output at `96bab3231ee1f1e877e12a2d9d872741abd397a0`, using a sample Terraform `aws_instance.web`, `t3.small`, `us-east-1`, 730 hours/month. $24.18 is the captured estimate, including $9 synthetic egress, not a current quote or actual bill. Pricing metadata is in the raw evidence. |
 | TicketHacker | Actual dashboard at `2c2e0481e4a10e68bf1df555dc1e29a6a143cf8b`, with local intercepted sample API responses: inbox, high-priority filter, resolved ticket. The film visibly labels sample data; no backend or live messaging integration is demonstrated. |
 | llm-lint | Actual version 0.4.1 scan, rule, and fix-preview output from a disposable repository containing a tracked `.cursorrules`. The proposed repair is not applied. Configurable policy does not override required attribution. |
@@ -74,7 +83,10 @@ URLs and intercepts that dashboard's API requests with fictional fixtures.
 
 `verify.mjs` checks 375/412/430/768/1440 px, project selection, zero initial video
 requests, all 36 chapter/composition combinations, accessibility, keyboard focus,
-rotation, visibility pause, interrupted loading, retry, replay, and cleanup.
+rotation, visibility pause, interrupted loading, retry, replay, and cleanup. It also
+opens the page with a working, failing, and silent projects API.
+`verify-recovery.mjs` checks the second video format, and `verify-startup.mjs` the
+first click.
 `ENGINE=webkit` or `ENGINE=firefox` runs another installed browser. Headless
 visibility transitions are simulated explicitly. Real-device Safari acceptance
 still requires a physical iPhone. `PLAYWRIGHT_MODULE`, `AXE_MODULE`, `PREVIEW_URL`,

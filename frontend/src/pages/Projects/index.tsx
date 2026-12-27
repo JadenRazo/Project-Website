@@ -9,6 +9,8 @@ import {
 } from 'react-icons/fa';
 import styled from 'styled-components';
 import { mockProjects } from '../../data/projects';
+import { hasProjectFilm } from '../../data/projectFilms';
+import ProjectFilms from '../../components/projects/ProjectFilms';
 import SEO from '../../components/common/SEO';
 
 // --- Types ---
@@ -44,7 +46,10 @@ interface ProjectCardProps {
 }
 
 // --- Constants ---
-const HEADER_HEIGHT = 60; // Adjust if your header is taller
+// The measured height of the fixed menu bar, wide and on a phone
+const HEADER_HEIGHT = 107;
+const PHONE_HEADER_HEIGHT = 77;
+const API_TIMEOUT_MS = 8000;
 
 const ProjectsContainer = styled.div`
   max-width: var(--page-max-width, 1200px);
@@ -69,11 +74,21 @@ const ProjectsContainer = styled.div`
   }
   
   @media (max-width: 600px) {
-    padding: calc(1rem + ${HEADER_HEIGHT}px) 0.75rem 2rem 0.75rem;
+    padding: calc(1rem + ${PHONE_HEADER_HEIGHT}px) 0.75rem 2rem 0.75rem;
   }
   
   @media (max-width: 480px) {
-    padding: calc(0.75rem + ${HEADER_HEIGHT}px) 0.5rem 1.5rem 0.5rem;
+    padding: calc(1rem + ${PHONE_HEADER_HEIGHT}px) 0.5rem 1.5rem 0.5rem;
+  }
+`;
+
+const ListHeading = styled.div`
+  width: 100%;
+  margin-bottom: 2rem;
+
+  @media (max-width: 480px) {
+    width: calc(100% - 1rem);
+    margin-bottom: 1.5rem;
   }
 `;
 
@@ -235,10 +250,7 @@ const ProjectsGrid = styled.div`
   }
   
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
     gap: 1.25rem;
-    max-width: 500px;
-    margin: 0 auto;
   }
   
   @media (max-width: 480px) {
@@ -868,13 +880,17 @@ const Projects: React.FC = () => {
 
   // Fetch projects from API
   useEffect(() => {
+    // A server that never answers must not leave the list loading for minutes.
+    const giveUp = new AbortController();
+    const timer = window.setTimeout(() => giveUp.abort(), API_TIMEOUT_MS);
+
     const fetchProjects = async (): Promise<void> => {
       setProjectsLoading(true);
       
       try {
         const apiUrl = (window as any)._env_?.REACT_APP_API_URL || import.meta.env.VITE_API_URL || '';
         const endpoint = apiUrl ? `${apiUrl}/api/v1/projects?status=active` : '/api/v1/projects?status=active';
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, { signal: giveUp.signal });
         
         if (!response.ok) {
           throw new Error(`Failed to fetch projects: ${response.status} ${response.statusText}`);
@@ -895,7 +911,7 @@ const Projects: React.FC = () => {
             githubUrl: proj.repo_url.includes('github.com/JadenRazo') 
               ? proj.repo_url.replace('https://github.com/JadenRazo', '') 
               : proj.repo_url,
-            liveUrl: proj.live_url ?? proj.repo_url
+            liveUrl: proj.live_url || proj.repo_url
           }));
           
           setProjects(transformedMockProjects);
@@ -913,7 +929,7 @@ const Projects: React.FC = () => {
               githubUrl: proj.repo_url.includes('github.com/JadenRazo') 
                 ? proj.repo_url.replace('https://github.com/JadenRazo', '') 
                 : proj.repo_url,
-              liveUrl: proj.live_url ?? proj.repo_url
+              liveUrl: proj.live_url || proj.repo_url
             };
           });
           
@@ -933,17 +949,23 @@ const Projects: React.FC = () => {
           githubUrl: proj.repo_url.includes('github.com/JadenRazo') 
             ? proj.repo_url.replace('https://github.com/JadenRazo', '') 
             : proj.repo_url,
-          liveUrl: proj.live_url ?? proj.repo_url
+          liveUrl: proj.live_url || proj.repo_url
         }));
         
         setProjects(transformedMockProjects);
       } finally {
+        window.clearTimeout(timer);
         setProjectsLoading(false);
       }
     };
 
     fetchProjects();
   }, []);
+
+  // The films above already show some of these projects.
+  const otherProjects = projects.filter(
+    project => !hasProjectFilm(`https://github.com/JadenRazo${project.githubUrl}`)
+  );
 
   return (
     <>
@@ -958,6 +980,13 @@ const Projects: React.FC = () => {
         <PageDescription data-rh="projects-page.intro">{copy.intro}</PageDescription>
       </PageHeader>
 
+      <ProjectFilms />
+
+      {(projectsLoading || otherProjects.length > 0) && (
+        <ListHeading className="projects-heading">
+          <h2 data-rh="projects-page.moreTitle">{copy.moreTitle}</h2>
+        </ListHeading>
+      )}
       {projectsLoading ? (
         <LoadingState
           initial={{ opacity: 0, y: -10 }}
@@ -969,7 +998,7 @@ const Projects: React.FC = () => {
         </LoadingState>
       ) : (
         <ProjectsGrid data-projects-grid>
-          {projects.map((project, idx) => (
+          {otherProjects.map((project, idx) => (
             <ProjectCard
               key={project.id}
               project={project}

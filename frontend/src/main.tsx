@@ -1,40 +1,19 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import { ZIndexProvider } from './hooks/useZIndex';
-import { StyleSheetManager } from 'styled-components';
-import './index.css';
+import { editorPreviewPath } from './lib/preview-path';
 
-const shouldForwardProp = (prop: string): boolean => {
-  const filteredProps = [
-    'isActive',
-    'isReducedMotion',
-    'isPowerfulDevice',
-    'inView',
-    'isVisible',
-    'isMobile',
-    'isTablet',
-    'isDesktop'
-  ];
+const root = document.getElementById('root');
 
-  return !filteredProps.includes(prop);
-};
-
-const AppWithProviders: React.FC = () => (
-  <React.StrictMode>
-    <ZIndexProvider>
-      <StyleSheetManager shouldForwardProp={shouldForwardProp}>
-        <App />
-      </StyleSheetManager>
-    </ZIndexProvider>
-  </React.StrictMode>
-);
-
-const rootElement = document.getElementById('root');
-
-if (!rootElement) {
+if (!root) {
   throw new Error('Root element not found. Failed to mount React application.');
 }
 
-const root = createRoot(rootElement);
-root.render(<AppWithProviders />);
+/* The home page is a document of its own, with its own styles. All other pages are one application.
+   Going from one to the other loads the page anew, so neither has to carry the other. */
+if ((editorPreviewPath() ?? location.pathname) === '/') {
+  // The published page holds these styles already. The development server has no finished page.
+  if (!document.getElementById('home-style')) await import('./home/home.css');
+  const { startHome } = await import('./home/start');
+  startHome(root);
+} else {
+  const { startApp } = await import('./startApp');
+  startApp(root);
+}
