@@ -15,18 +15,10 @@
         {
           "key": "availability",
           "type": "text",
-          "label": "Availability badge",
+          "label": "Availability (first fact)",
           "required": true,
           "access": "owner",
           "max": 70
-        },
-        {
-          "key": "stack",
-          "type": "text",
-          "label": "Skills line",
-          "required": true,
-          "access": "owner",
-          "max": 90
         },
         {
           "key": "headline",
@@ -61,9 +53,9 @@
           "max": 35
         },
         {
-          "key": "secondaryCta",
+          "key": "knockCta",
           "type": "text",
-          "label": "GitHub button",
+          "label": "Button that knocks a machine out",
           "required": true,
           "access": "owner",
           "max": 35
@@ -71,27 +63,61 @@
       ]
     },
     {
-      "id": "about-home",
-      "label": "About section",
+      "id": "home-record",
+      "label": "Record and certificates",
+      "help": "The times beside the machines on top of the page come from this record. Change them together.",
       "page": "/",
       "access": "owner",
       "group": "Homepage",
       "fields": [
         {
-          "key": "eyebrow",
-          "type": "text",
-          "label": "Section label",
+          "key": "text",
+          "type": "textarea",
+          "label": "Record",
           "required": true,
           "access": "owner",
-          "max": 50
+          "max": 500
         },
+        {
+          "key": "link",
+          "type": "text",
+          "label": "Record link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        },
+        {
+          "key": "fact2",
+          "type": "text",
+          "label": "Second fact",
+          "required": true,
+          "access": "owner",
+          "max": 70
+        },
+        {
+          "key": "fact3",
+          "type": "text",
+          "label": "Third fact",
+          "required": true,
+          "access": "owner",
+          "max": 70
+        }
+      ]
+    },
+    {
+      "id": "home-projects",
+      "label": "Projects introduction",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
         {
           "key": "title",
           "type": "text",
           "label": "Heading",
           "required": true,
           "access": "owner",
-          "max": 80
+          "max": 60
         },
         {
           "key": "intro",
@@ -99,15 +125,334 @@
           "label": "Introduction",
           "required": true,
           "access": "owner",
-          "max": 500
+          "max": 200
+        }
+      ]
+    },
+    {
+      "id": "home-raizhost",
+      "label": "RaizHost",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Name",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "access": "owner",
+          "max": 300
         },
         {
           "key": "details",
           "type": "textarea",
-          "label": "Background",
+          "label": "How it works",
           "required": true,
           "access": "owner",
-          "max": 500
+          "max": 300
+        },
+        {
+          "key": "siteLink",
+          "type": "text",
+          "label": "Website link",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "statusLink",
+          "type": "text",
+          "label": "Status link",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        }
+      ]
+    },
+    {
+      "id": "home-cloudcostmcp",
+      "label": "CloudCostMCP",
+      "help": "The prices on the scale are recorded output and stay as they are.",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Name",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "access": "owner",
+          "max": 400
+        },
+        {
+          "key": "note",
+          "type": "textarea",
+          "label": "Where the numbers come from",
+          "required": true,
+          "access": "owner",
+          "max": 240
+        },
+        {
+          "key": "sourceLink",
+          "type": "text",
+          "label": "Source link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        },
+        {
+          "key": "recordLink",
+          "type": "text",
+          "label": "Incident link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "home-llm-lint",
+      "label": "llm-lint",
+      "help": "The words in the dark window are recorded output and stay as they are.",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Name",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "access": "owner",
+          "max": 400
+        },
+        {
+          "key": "note",
+          "type": "textarea",
+          "label": "Where the output comes from",
+          "required": true,
+          "access": "owner",
+          "max": 240
+        },
+        {
+          "key": "sourceLink",
+          "type": "text",
+          "label": "Source link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        },
+        {
+          "key": "packageLink",
+          "type": "text",
+          "label": "Package link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "home-landing-zone",
+      "label": "SRE Landing Zone",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Heading",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "accent",
+          "type": "text",
+          "label": "Second line of the heading",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "name",
+          "type": "text",
+          "label": "Name",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "access": "owner",
+          "max": 400
+        },
+        {
+          "key": "shakeCta",
+          "type": "text",
+          "label": "Shake button",
+          "required": true,
+          "access": "owner",
+          "max": 30
+        },
+        {
+          "key": "sourceLink",
+          "type": "text",
+          "label": "Source link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        },
+        {
+          "key": "room1",
+          "type": "textarea",
+          "label": "Management account",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        },
+        {
+          "key": "room2",
+          "type": "textarea",
+          "label": "Log archive account",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        },
+        {
+          "key": "room3",
+          "type": "textarea",
+          "label": "Audit and security account",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        },
+        {
+          "key": "room4",
+          "type": "textarea",
+          "label": "Development account",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        },
+        {
+          "key": "room5",
+          "type": "textarea",
+          "label": "Production account",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        }
+      ]
+    },
+    {
+      "id": "home-tickethacker",
+      "label": "TicketHacker",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Name",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "access": "owner",
+          "max": 300
+        },
+        {
+          "key": "sourceLink",
+          "type": "text",
+          "label": "Source link",
+          "required": true,
+          "access": "owner",
+          "max": 60
+        },
+        {
+          "key": "note",
+          "type": "textarea",
+          "label": "About the pictures",
+          "required": true,
+          "access": "owner",
+          "max": 200
+        }
+      ]
+    },
+    {
+      "id": "home-writing",
+      "label": "Writing",
+      "page": "/",
+      "access": "owner",
+      "group": "Homepage",
+      "fields": [
+        {
+          "key": "heading",
+          "type": "text",
+          "label": "Heading",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "title",
+          "type": "text",
+          "label": "Post title",
+          "required": true,
+          "access": "owner",
+          "max": 140
+        },
+        {
+          "key": "date",
+          "type": "text",
+          "label": "Date",
+          "required": true,
+          "access": "owner",
+          "max": 40
+        },
+        {
+          "key": "href",
+          "type": "link",
+          "label": "Link to the post",
+          "required": true,
+          "access": "owner"
         }
       ]
     },
@@ -119,28 +464,12 @@
       "group": "Homepage",
       "fields": [
         {
-          "key": "eyebrow",
-          "type": "text",
-          "label": "Section label",
-          "required": true,
-          "access": "owner",
-          "max": 50
-        },
-        {
           "key": "title",
           "type": "text",
           "label": "Heading",
           "required": true,
           "access": "owner",
           "max": 80
-        },
-        {
-          "key": "intro",
-          "type": "textarea",
-          "label": "Introduction",
-          "required": true,
-          "access": "owner",
-          "max": 500
         }
       ]
     },
@@ -166,6 +495,14 @@
           "required": true,
           "access": "owner",
           "max": 420
+        },
+        {
+          "key": "proof",
+          "type": "text",
+          "label": "Link to the proof",
+          "required": true,
+          "access": "owner",
+          "max": 60
         }
       ]
     },
@@ -191,6 +528,14 @@
           "required": true,
           "access": "owner",
           "max": 420
+        },
+        {
+          "key": "proof",
+          "type": "text",
+          "label": "Link to the proof",
+          "required": true,
+          "access": "owner",
+          "max": 60
         }
       ]
     },
@@ -216,6 +561,14 @@
           "required": true,
           "access": "owner",
           "max": 420
+        },
+        {
+          "key": "proof",
+          "type": "text",
+          "label": "Link to the proof",
+          "required": true,
+          "access": "owner",
+          "max": 60
         }
       ]
     },
@@ -241,6 +594,14 @@
           "required": true,
           "access": "owner",
           "max": 420
+        },
+        {
+          "key": "proof",
+          "type": "text",
+          "label": "Link to the proof",
+          "required": true,
+          "access": "owner",
+          "max": 60
         }
       ]
     },
@@ -251,14 +612,6 @@
       "access": "owner",
       "group": "Homepage",
       "fields": [
-        {
-          "key": "eyebrow",
-          "type": "text",
-          "label": "Section label",
-          "required": true,
-          "access": "owner",
-          "max": 60
-        },
         {
           "key": "title",
           "type": "text",
@@ -300,28 +653,12 @@
           "max": 60
         },
         {
-          "key": "subjectLabel",
-          "type": "text",
-          "label": "Subject field",
-          "required": true,
-          "access": "owner",
-          "max": 60
-        },
-        {
           "key": "messageLabel",
           "type": "text",
           "label": "Message field",
           "required": true,
           "access": "owner",
           "max": 60
-        },
-        {
-          "key": "subjectHint",
-          "type": "text",
-          "label": "Subject placeholder",
-          "required": true,
-          "access": "owner",
-          "max": 100
         },
         {
           "key": "messageHint",
@@ -1242,6 +1579,12 @@
           "type": "text",
           "label": "Jaden Razo. All rights reserved.",
           "max": 600
+        },
+        {
+          "key": "status",
+          "type": "text",
+          "label": "Status",
+          "max": 600
         }
       ]
     },
@@ -1297,51 +1640,6 @@
       ]
     },
     {
-      "id": "copy-portfolio-navbar-1",
-      "label": "Portfolio Navbar — text 1",
-      "page": "/",
-      "access": "owner",
-      "group": "Page content",
-      "fields": [
-        {
-          "key": "textf2888132b55cd3b7",
-          "type": "text",
-          "label": "Jaden Razo",
-          "max": 600
-        },
-        {
-          "key": "text4d1eaa3fda45be1c",
-          "type": "text",
-          "label": "Cloud / DevOps",
-          "max": 600
-        },
-        {
-          "key": "text8c6bc099534a0251",
-          "type": "text",
-          "label": "Blog",
-          "max": 600
-        },
-        {
-          "key": "textf911e414cf6bdfc5",
-          "type": "text",
-          "label": "GitHub",
-          "max": 600
-        },
-        {
-          "key": "text2b5c3d26721ae9c3",
-          "type": "text",
-          "label": "Contact",
-          "max": 600
-        },
-        {
-          "key": "text9d4575ccb2a697bc",
-          "type": "text",
-          "label": "Contact about a role",
-          "max": 600
-        }
-      ]
-    },
-    {
       "id": "copy-home-contact-1",
       "label": "Contact — text 1",
       "page": "/",
@@ -1373,66 +1671,9 @@
           "max": 600
         },
         {
-          "key": "text4cac7bf368d1b881",
+          "key": "failed",
           "type": "text",
-          "label": "Jaden Razo. All rights reserved.",
-          "max": 600
-        }
-      ]
-    },
-    {
-      "id": "copy-hero-1",
-      "label": "Hero — text 1",
-      "page": "/",
-      "access": "owner",
-      "group": "Page content",
-      "fields": [
-        {
-          "key": "text19f29d33f0993670",
-          "type": "text",
-          "label": "Operating stack",
-          "max": 600
-        },
-        {
-          "key": "text32fd72a0e0746043",
-          "type": "text",
-          "label": "AWS",
-          "max": 600
-        },
-        {
-          "key": "text05b073bd5e46bbed",
-          "type": "text",
-          "label": "Terraform",
-          "max": 600
-        },
-        {
-          "key": "textfae83bd48c808f08",
-          "type": "text",
-          "label": "GitHub Actions",
-          "max": 600
-        },
-        {
-          "key": "text4828e60247c1636f",
-          "type": "text",
-          "label": "Linux",
-          "max": 600
-        },
-        {
-          "key": "textac2a84de8323ef96",
-          "type": "text",
-          "label": "Selected evidence",
-          "max": 600
-        },
-        {
-          "key": "text591935b15b1c88e2",
-          "type": "text",
-          "label": "Public",
-          "max": 600
-        },
-        {
-          "key": "text8a99f989d4c05d43",
-          "type": "text",
-          "label": "View service status",
+          "label": "When sending failed",
           "max": 600
         }
       ]
@@ -1512,109 +1753,6 @@
           "type": "text",
           "label": "Read the walkthrough",
           "max": 600
-        }
-      ]
-    },
-    {
-      "id": "copy-home-projects-1",
-      "label": "Projects — text 1",
-      "page": "/",
-      "access": "owner",
-      "group": "Page content",
-      "fields": [
-        {
-          "key": "text02cd26ee047c7b2e",
-          "type": "text",
-          "label": "Featured",
-          "max": 600
-        },
-        {
-          "key": "text04e2a9728af75840",
-          "type": "text",
-          "label": "Projects",
-          "max": 600
-        },
-        {
-          "key": "text474143231c4de495",
-          "type": "text",
-          "label": "A selection of my recent work",
-          "max": 600
-        },
-        {
-          "key": "text3b26a5427458edd2",
-          "type": "text",
-          "label": "Lines",
-          "max": 600
-        },
-        {
-          "key": "textabc7e9892806b047",
-          "type": "text",
-          "label": "Files",
-          "max": 600
-        },
-        {
-          "key": "textdc943e8052db4f94",
-          "type": "text",
-          "label": "View Live",
-          "max": 600
-        },
-        {
-          "key": "text0e570ca6fabe24f9",
-          "type": "text",
-          "label": "Source",
-          "max": 600
-        }
-      ]
-    },
-    {
-      "id": "about-signals",
-      "label": "Evidence links",
-      "page": "/",
-      "access": "owner",
-      "group": "Homepage",
-      "type": "list",
-      "min": 0,
-      "max": 12,
-      "itemLabel": "{label}",
-      "create": {
-        "label": "evidence link",
-        "defaults": {
-          "label": "New evidence",
-          "title": "",
-          "description": "",
-          "href": "https://github.com/JadenRazo"
-        }
-      },
-      "identityKey": "id",
-      "fields": [
-        {
-          "key": "id",
-          "type": "text",
-          "label": "Identity",
-          "required": true,
-          "access": "managed",
-          "editorHidden": true
-        },
-        {
-          "key": "label",
-          "type": "text",
-          "label": "Label"
-        },
-        {
-          "key": "title",
-          "type": "text",
-          "label": "Title"
-        },
-        {
-          "key": "description",
-          "type": "textarea",
-          "label": "Description",
-          "max": 1000
-        },
-        {
-          "key": "href",
-          "type": "link",
-          "label": "Href"
         }
       ]
     },
@@ -1788,7 +1926,7 @@
             },
             {
               "value": "authored:about",
-              "label": "About"
+              "label": "Record and certificates"
             },
             {
               "value": "authored:projects",
@@ -1796,7 +1934,7 @@
             },
             {
               "value": "authored:services",
-              "label": "Services"
+              "label": "Approach and writing"
             },
             {
               "value": "authored:contact",
@@ -2032,7 +2170,7 @@
       {
         "id": "about",
         "pageId": "home",
-        "label": "About"
+        "label": "Record and certificates"
       },
       {
         "id": "projects",
@@ -2042,7 +2180,7 @@
       {
         "id": "services",
         "pageId": "home",
-        "label": "Services"
+        "label": "Approach and writing"
       },
       {
         "id": "contact",

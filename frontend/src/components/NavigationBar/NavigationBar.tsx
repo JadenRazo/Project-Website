@@ -428,7 +428,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({ themeMode, toggleTheme })
   return (
     <NavContainer>
       <NavContent>
-        <Logo to="/" onClick={handleLinkClick}>
+        <Logo to="/" reloadDocument>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg><SiteText entry="copy-navigation-bar-1" name="textf2888132b55cd3b7" /></Logo>

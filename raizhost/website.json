@@ -47,7 +47,7 @@
     {
       "id": "about",
       "pageId": "home",
-      "label": "About"
+      "label": "Record and certificates"
     },
     {
       "id": "projects",
@@ -57,7 +57,7 @@
     {
       "id": "services",
       "pageId": "home",
-      "label": "Services"
+      "label": "Approach and writing"
     },
     {
       "id": "contact",
