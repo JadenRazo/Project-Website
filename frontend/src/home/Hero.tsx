@@ -3,7 +3,7 @@ import SiteText from '../components/website/SiteText';
 import { useSiteContent } from '../lib/site-content';
 import picture from './first-picture.json';
 import { FLAP, Marbles } from './physics';
-import { Balls, Planks, at, useToy } from './parts';
+import { Balls, Planks, at, useToy, useWayTo } from './parts';
 import { startMachines } from './toys';
 
 const world = new Marbles();
@@ -131,6 +131,7 @@ function Headline() {
 
 export default function Hero() {
   const ref = useToy<HTMLElement>(startMachines);
+  const wayTo = useWayTo();
   return (
     <section ref={ref} className="hero field" aria-labelledby="hi">
       <div className="wrap in">
@@ -143,7 +144,7 @@ export default function Hero() {
             <button type="button" className="btn" data-knock>
               <SiteText entry="hero" name="knockCta" />
             </button>
-            <a className="btn plain" href="#projects">
+            <a className="btn plain" href={wayTo('projects', '/projects')}>
               <SiteText entry="hero" name="primaryCta" />
             </a>
           </p>

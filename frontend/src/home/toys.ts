@@ -126,7 +126,11 @@ export const startMachines: Toy = (root, signal) => {
     const start = clock();
     const until = async (second: number) => {
       const end = start + (second / FASTER) * 1000;
-      while (clock() < end) await wait(since ? 60 : Math.min(60, end - clock()));
+      while (clock() < end) {
+        await wait(since ? 60 : Math.min(60, end - clock()));
+        // The part was taken off the page: the run ends here, wherever it is.
+        signal.throwIfAborted();
+      }
     };
     const slot = slots[i];
     const body = bodies[i];
@@ -157,7 +161,10 @@ export const startMachines: Toy = (root, signal) => {
 
     await until(9);
     // It finishes the marbles it already has.
-    while (!calm && (since || (!world.empty(i) && clock() - start < 2300))) await wait(40);
+    while (!calm && (since || (!world.empty(i) && clock() - start < 2300))) {
+      await wait(40);
+      signal.throwIfAborted();
+    }
     const way = i ? 1 : -1;
     const drop = slot.animate(
       calm
@@ -241,8 +248,12 @@ export const startMachines: Toy = (root, signal) => {
     delete toy.dataset.busy;
     awake();
   };
-  slots.forEach((slot, i) => slot.addEventListener('click', () => void knockOut(i), { signal }));
-  find('[data-knock]', root).addEventListener('click', () => void knockOut(1 - last), { signal });
+  const start = (i: number) =>
+    knockOut(i).catch((error) => {
+      if (!signal.aborted) throw error;
+    });
+  slots.forEach((slot, i) => slot.addEventListener('click', () => void start(i), { signal }));
+  find('[data-knock]', root).addEventListener('click', () => void start(1 - last), { signal });
   pause.addEventListener('click', () => hold(!stage.held), { signal });
 };
 
@@ -523,13 +534,19 @@ export const startTray: Toy = (root, signal) => {
     world.wake();
   };
   const shake = (hard: number) => {
+    // The new speed replaces the old one. Added up, many quick shakes would become one wild one.
     for (const ball of world.balls) {
-      ball.vx += (Math.random() * 2 - 1) * 520 * hard;
-      ball.vy -= (380 + Math.random() * 420) * hard;
+      ball.vx = (Math.random() * 2 - 1) * 520 * hard;
+      ball.vy = -(380 + Math.random() * 420) * hard;
     }
     world.wake();
+    if (calm) {
+      // Without the movement: how they lie afterwards.
+      for (let t = 0; t < 4; t += 0.05) world.run(0.05);
+      stage.draw();
+      return;
+    }
     stage.go();
-    if (calm) return;
     tray.animate(
       {
         transform: [
@@ -599,10 +616,11 @@ export const startInbox: Toy = (root, signal) => {
       stage.go();
     }
   };
-  const send = (way: HTMLElement) => {
-    nudge(way, 5);
-    if (world.balls.length > 15) return;
-    world.send(Number(way.dataset.send) + (world.balls.length % 3) - 1, way.dataset.kind as Kind);
+  const send = (way: HTMLElement, after = 0) => {
+    const { many } = world;
+    if (many < 16)
+      world.send(Number(way.dataset.send) + (many % 3) - 1, way.dataset.kind as Kind, after, () => nudge(way, 5));
+    else nudge(way, 5);
     move();
   };
   stage.clear();
@@ -634,12 +652,7 @@ export const startInbox: Toy = (root, signal) => {
     { signal },
   );
   if (calm) return;
-  onFirstView(
-    toy,
-    signal,
-    () => [1, 2, 0, 1, 2, 0, 1].forEach((way, i) => setTimeout(() => send(ways[way]), 200 + i * 420)),
-    0.6,
-  );
+  onFirstView(toy, signal, () => [1, 2, 0, 1, 2, 0, 1].forEach((way) => send(ways[way], 0.42)), 0.6);
 };
 
 /* 8. The pit at the end. Push the marbles around. */

@@ -15,7 +15,9 @@ export function WebsiteDesign() {
   if (vars['--rh-content-width']) css += '[data-rh-native] .container,[data-rh-native] .max-w-7xl,[data-rh-native] .portfolio-container{max-width:var(--rh-content-width)}';
   if (vars['--rh-section-space']) css += '[data-rh-native]>section{padding-block:var(--rh-section-space)}';
   if (vars['--rh-radius']) css += '[data-rh-native] .project-card,[data-rh-native] .film-card,[data-rh-native] .btn-primary,[data-rh-native] input,[data-rh-native] textarea{border-radius:var(--rh-radius)}';
-  return <style data-rh-website-design>{css}</style>;
+  // As raw text: React would write `>` as `&gt;` into the finished page, and a style is not read like that. Every value above
+  // has passed websiteDesignVariables, which only lets colours, numbers and its own words through.
+  return <style data-rh-website-design dangerouslySetInnerHTML={{ __html: css }} />;
 }
 
 export function WebsiteNavigation({ belowFixedHeader = false }: { belowFixedHeader?: boolean }) {

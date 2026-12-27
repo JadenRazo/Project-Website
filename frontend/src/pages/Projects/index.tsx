@@ -497,27 +497,27 @@ const CardLink = styled.a`
   flex: 1;
   text-align: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 44px;
   font-weight: 500;
   
   @media (max-width: 768px) {
     font-size: 0.75rem;
     padding: 0.5rem 0.6rem;
-    min-height: 34px;
+    min-height: 44px;
     gap: 0.3rem;
   }
   
   @media (max-width: 480px) {
     font-size: 0.7rem;
     padding: 0.4rem 0.5rem;
-    min-height: 32px;
+    min-height: 44px;
     gap: 0.25rem;
   }
   
   @media (max-width: 360px) {
     font-size: 0.65rem;
     padding: 0.35rem 0.4rem;
-    min-height: 30px;
+    min-height: 44px;
     gap: 0.2rem;
   }
   
@@ -693,7 +693,8 @@ const ProjectCard = React.memo<ProjectCardProps>(({
     >
       <CardHeader
         onClick={onClick}
-        onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onClick()}
+        // Enter on a link inside the card opens that link, not the card
+        onKeyDown={e => e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ') && onClick()}
         tabIndex={0}
         aria-label={expanded ? `Collapse ${project.title}` : `Expand ${project.title}`}
       >
@@ -713,7 +714,6 @@ const ProjectCard = React.memo<ProjectCardProps>(({
               href={`https://github.com/JadenRazo${project.githubUrl}`}
               target="_blank"
               rel="noopener noreferrer"
-              tabIndex={-1}
               onClick={(event: React.MouseEvent<HTMLAnchorElement>) => event.stopPropagation()} // Prevent card expansion when clicking link
             >
               <FaGithubIcon /><SiteText entry="copy-page-projects-1" name="textf911e414cf6bdfc5" /></GithubExternalLink>
@@ -721,7 +721,6 @@ const ProjectCard = React.memo<ProjectCardProps>(({
               href={project.liveUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
-              tabIndex={-1}
               onClick={(event: React.MouseEvent<HTMLAnchorElement>) => event.stopPropagation()} // Prevent card expansion when clicking link
             >
               <FaExternalLinkAltIcon /><SiteText entry="copy-page-projects-1" name="text1841d3c3a6598770" /></CardLink>

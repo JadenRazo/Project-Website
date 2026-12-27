@@ -27,6 +27,7 @@ import ScrollProvider from './providers/ScrollProvider';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { websiteDesignVariables } from '../../raizhost/editor/website-kit';
 import { useSiteContent } from './lib/site-content';
+import { withoutSlash } from './lib/preview-path';
 import { WebsiteDesign, WebsiteNavigation, WebsiteSections } from './components/website/Website';
 import SEO from './components/common/SEO';
 
@@ -130,7 +131,7 @@ function StandardLayout({ children }: { children: React.ReactNode }) {
 function AppContent() {
   const location = useLocation();
   const content = useSiteContent();
-  const customPage = content['website-pages'].find(page => page.path === location.pathname && page.path !== '/');
+  const customPage = content['website-pages'].find(page => page.path === withoutSlash(location.pathname) && page.path !== '/');
 
   useVisitorTracking();
 
