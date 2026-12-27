@@ -584,12 +584,9 @@ const About: React.FC = () => {
             <ProfileInfo>
               <Name data-rh="about-page.name">{copy.name}</Name>
               <Title data-rh="about-page.title">{copy.title}</Title>
-              <motion.p
-                style={{ color: 'var(--text)', lineHeight: 1.6, marginTop: '1rem' }}
-                variants={itemVariants}
-              >
+              <p style={{ color: 'var(--text)', lineHeight: 1.6, marginTop: '1rem' }}>
                 <span data-rh="about-page.intro">{copy.intro}</span>
-              </motion.p>
+              </p>
             </ProfileInfo>
           </ProfileSection>
 

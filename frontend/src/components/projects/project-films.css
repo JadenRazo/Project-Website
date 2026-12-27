@@ -1,0 +1,204 @@
+/* The cards of /projects: the same surface, line and corner as the page's other
+ * cards, wide enough to hold a film beside its words. */
+.project-films {
+  display: grid;
+  gap: 32px;
+  width: 100%;
+  margin-bottom: 72px;
+}
+.projects-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+}
+.projects-heading h2 {
+  color: var(--text);
+  font-size: clamp(24px, 2.4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.projects-heading-accent {
+  color: var(--primary-color);
+}
+.projects-heading p {
+  color: var(--text-secondary);
+  font: 13px/1.5 var(--font-mono);
+}
+.film-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  scroll-margin-top: 48px;
+}
+.film-card .project-film-player {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+.film-card-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 32px 32px 0;
+}
+.film-card-number {
+  color: var(--text-secondary);
+  font: 13px/1.5 var(--font-mono);
+}
+.film-card-copy h3 {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.film-card-category {
+  margin-top: 6px;
+  color: var(--film-accent);
+  font: 13px/1.6 var(--font-mono);
+}
+/* The film colours are pale; on the light theme they need ink. */
+[data-theme="light"] .film-card-category {
+  color: var(--text-secondary);
+  color: color-mix(in srgb, var(--film-accent) 40%, var(--text));
+}
+.film-card-summary {
+  margin-top: 20px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.film-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  list-style: none;
+}
+.film-card-tags li {
+  padding: 4px 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font: 12px/1.6 var(--font-mono);
+}
+.film-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-self: stretch;
+  margin: 28px 0;
+}
+.film-card-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-hover);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.film-card-links a:hover {
+  border-color: var(--primary-color);
+  background: var(--surface-light);
+}
+/* White words need a deeper blue than the page's own. */
+.film-card-links a.is-main {
+  border-color: transparent;
+  background: #0062d1;
+  background: color-mix(in srgb, var(--primary-color) 82%, #000);
+  color: #fff;
+}
+.film-card-links a.is-main:hover {
+  background: #0054b3;
+  background: color-mix(in srgb, var(--primary-color) 70%, #000);
+}
+/* The foot of the card, in line with "Read the walkthrough" beside it. */
+.film-card-inquiry {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  min-height: 49px;
+  margin: auto -32px 0;
+  padding: 0 32px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+.film-card-inquiry:hover {
+  color: var(--text);
+}
+.film-card-inquiry svg {
+  transition: transform 0.2s ease-out;
+}
+.film-card-inquiry:hover svg {
+  transform: translateX(3px);
+}
+.film-card a:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+.film-card .film-card-inquiry:focus-visible {
+  outline-offset: -4px;
+}
+@media (min-width: 1000px) {
+  .film-card {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .film-card .project-film-player {
+    border-width: 0 1px 0 0;
+  }
+  .film-card-copy {
+    padding: 36px 40px 0;
+  }
+  .film-card-inquiry {
+    margin-inline: -40px;
+    padding-inline: 40px;
+  }
+}
+@media (max-width: 639px) {
+  .project-films {
+    gap: 24px;
+    margin-bottom: 56px;
+  }
+  .film-card {
+    border-radius: 12px;
+  }
+  .film-card-copy {
+    padding: 24px 20px 0;
+  }
+  .film-card-inquiry {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 480px) {
+  /* The same outer edge as the list below. */
+  .project-films {
+    padding: 0 8px;
+  }
+  .film-card-links a {
+    flex: 1 1 auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-card * {
+    transition: none !important;
+  }
+}

@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 import { projectFilms } from "../../../data/projectFilms";
-import ProjectFilmPlayer from "./ProjectFilmPlayer";
+import ProjectFilmPlayer from "../../projects/ProjectFilmPlayer";
 import "./project-films.css";
 
 export default function HorizontalProjectGallery() {
@@ -105,7 +105,7 @@ export default function HorizontalProjectGallery() {
         </div>
         <div className="project-gallery-footer">
           <Link to="/projects" className="btn-secondary">
-            <span data-rh="projects-home.allProjects">{copy.allProjects}</span> <ArrowRight size={17} aria-hidden="true" />
+            View All Projects <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
       </div>

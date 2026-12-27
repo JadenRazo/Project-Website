@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const engines = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const engine = process.env.ENGINE || "chromium";
-const base = process.env.PREVIEW_URL || "http://127.0.0.1:4190";
+const base = new URL("/projects", process.env.PREVIEW_URL || "http://127.0.0.1:4190").href;
 const mediaPattern = /\.(mp4|webm)(?:\?|$)/;
 const browser = await engines[engine].launch({
   headless: true,
@@ -29,6 +29,7 @@ const open = async (width) => {
     };
   });
   await page.goto(base, { waitUntil: "networkidle" });
+  await page.locator(".film-card").nth(5).waitFor();
   return page;
 };
 
@@ -40,7 +41,7 @@ try {
       if (mediaPattern.test(request.url())) requests.push(request.url());
     });
     await page.route(/\.mp4(?:\?|$)/, (route) => route.abort("failed"));
-    const cards = page.locator(".project-card");
+    const cards = page.locator(".film-card");
     for (let i = 0; i < 6; i++) {
       const card = cards.nth(i);
       await card.locator(".film-frame").scrollIntoViewIfNeeded();
@@ -65,7 +66,7 @@ try {
     if (mediaPattern.test(request.url())) requests.push(request.url());
   });
   await page.route(mediaPattern, (route) => route.abort("failed"));
-  const card = page.locator(".project-card").first();
+  const card = page.locator(".film-card").first();
   await card.locator(".film-frame").scrollIntoViewIfNeeded();
   await card.locator(".film-play").click();
   await card.getByText("The video couldn’t load.").waitFor();
@@ -79,7 +80,7 @@ try {
 
   if (engine === "chromium") {
     const page = await open(1440);
-    const card = page.locator(".project-card").first();
+    const card = page.locator(".film-card").first();
     await card.locator(".film-frame").scrollIntoViewIfNeeded();
     await card.locator(".film-play").click();
     await playing(page);

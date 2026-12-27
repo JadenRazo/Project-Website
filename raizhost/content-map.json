@@ -802,6 +802,14 @@
           "required": true,
           "access": "owner",
           "max": 400
+        },
+        {
+          "key": "moreTitle",
+          "type": "text",
+          "label": "Heading above the other projects",
+          "required": true,
+          "access": "owner",
+          "max": 60
         }
       ]
     },
@@ -809,9 +817,9 @@
       "id": "projects-home",
       "label": "Project walkthroughs",
       "help": "Edit the shared words around the six project cards. Film media, captions and playback controls stay intact.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "eyebrow",
@@ -844,14 +852,6 @@
           "required": true,
           "access": "owner",
           "max": 60
-        },
-        {
-          "key": "allProjects",
-          "type": "text",
-          "label": "All projects link",
-          "required": true,
-          "access": "owner",
-          "max": 60
         }
       ]
     },
@@ -859,9 +859,9 @@
       "id": "project-settings",
       "label": "Project card display",
       "help": "Choose which supporting details appear on the project cards. Films still play only when a visitor presses play.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "showTags",
@@ -881,9 +881,9 @@
       "id": "film-raizhost",
       "label": "RaizHost walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -915,9 +915,9 @@
       "id": "film-cloudcostmcp",
       "label": "CloudCostMCP walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -949,9 +949,9 @@
       "id": "film-tickethacker",
       "label": "TicketHacker walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -983,9 +983,9 @@
       "id": "film-llm-lint",
       "label": "llm-lint walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -1017,9 +1017,9 @@
       "id": "film-sre-reference-app",
       "label": "SRE Reference App walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -1051,9 +1051,9 @@
       "id": "film-sre-landing-zone",
       "label": "SRE Landing Zone walkthrough",
       "help": "Edit the text accompanying this film. Changing media or the recorded walkthrough requires a coordinated update.",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
-      "group": "Homepage",
+      "group": "Pages",
       "fields": [
         {
           "key": "title",
@@ -1680,8 +1680,8 @@
     },
     {
       "id": "copy-horizontal-project-gallery-1",
-      "label": "Horizontal Project Gallery — text 1",
-      "page": "/",
+      "label": "Project walkthroughs: number label",
+      "page": "/projects",
       "access": "owner",
       "group": "Page content",
       "fields": [
@@ -1696,7 +1696,7 @@
     {
       "id": "copy-project-film-player-1",
       "label": "Project Film Player — text 1",
-      "page": "/",
+      "page": "/projects",
       "access": "owner",
       "group": "Page content",
       "fields": [
