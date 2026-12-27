@@ -52,6 +52,8 @@
           } catch (error) {
             // Private windows and the preview have no storage.
           }
+          // Inside a card on raizhost.com the page takes the place of its own picture, which shows the day.
+          if (window.parent !== window && !preview) look = 'light';
           if (look === 'dark' || look === 'light') root.dataset.look = look;
           var dark = look ? look === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
           document.querySelector('meta[name="theme-color"]').content = dark ? '#2b2170' : '#ffc72c';
