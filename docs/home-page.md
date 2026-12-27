@@ -37,7 +37,8 @@ wakes up.
 - Reduced motion shows the finished state and still answers every button.
 - Marbles are kept: when the window changes its width, the pit at the end
   empties and fills again at the new size.
-- Every machine works with the keyboard and says its result in words.
+- Every machine that does something works with the keyboard and says its result in
+  words. The pit at the bottom is only for play and is hidden from screen readers.
 
 ## Editing
 
@@ -58,7 +59,7 @@ ENGINE=firefox node verify-home.mjs
 node verify-home.mjs marbles          # only the checks with this word
 ```
 
-They cover nine widths, the page without JavaScript, marbles that stay in the
-pit through four window changes, the machines, the form with a failed and a good
-answer, day and night, and accessibility. The pull request workflow runs them in
-Chromium. Even movement on a fast screen still needs a real browser window.
+They cover nine widths, the page without JavaScript and before it is awake,
+another page whose script does not arrive, marbles that stay in the pit through
+four window changes, the machines, the form with a failed and a good answer, day
+and night, and accessibility. The pull request workflow runs them in Chromium. Even movement on a fast screen still needs a real browser window.

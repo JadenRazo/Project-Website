@@ -17,7 +17,7 @@ const browser = await engines[engine].launch({
 /** Opens the page with a made-up backend and collects every error. */
 async function open(
   path,
-  { width = 1440, height = 900, answer, ...more } = {},
+  { width = 1440, height = 900, answer, before, waitUntil, ...more } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width, height },
@@ -36,17 +36,20 @@ async function open(
     )
       errors.push(message.text());
   });
-  await page.route("**/api/**", (route) => {
+  await page.route("**/api/**", async (route) => {
     const request = route.request();
     const contact = request.url().endsWith("/api/v1/contact");
     if (contact) sent.push(request.postDataJSON());
+    const { status = 200, body = {}, wait } = (contact && answer?.()) || {};
+    if (wait) await wait;
     return route.fulfill({
-      status: (contact && answer?.()) || 200,
+      status,
       contentType: "application/json",
-      body: "{}",
+      body: JSON.stringify(body),
     });
   });
-  await page.goto(base + path);
+  if (before) await before(page);
+  await page.goto(base + path, { waitUntil });
   return { page, errors, sent, close: () => context.close() };
 }
 const toEnd = (page) =>
@@ -261,9 +264,9 @@ const checks = {
   },
 
   async "the form sends, and keeps the words when that fails"() {
-    let status = 503;
+    let reply = { status: 503 };
     const { page, errors, sent, close } = await open("/", {
-      answer: () => status,
+      answer: () => reply,
       reducedMotion: "reduce",
     });
     const send = page.getByRole("button", { name: "Send message" });
@@ -278,9 +281,29 @@ const checks = {
       await page.getByRole("textbox", { name: "Message" }).inputValue(),
       "Hello",
     );
-    status = 200;
+    // An answer that says no is a no, whatever its number.
+    reply = { body: { success: false } };
     await send.click();
+    await page.getByText("That did not work.").waitFor();
+    assert.equal(
+      await page.getByRole("textbox", { name: "Message" }).inputValue(),
+      "Hello",
+    );
+    // While the message is on its way, nothing can be added that would get lost.
+    let arrive;
+    reply = {
+      body: { success: true },
+      wait: new Promise((done) => (arrive = done)),
+    };
+    await send.click();
+    await page.waitForFunction(
+      () => document.querySelector("textarea[name=message]").readOnly,
+    );
+    // The button says it is busy, so the test has to insist.
+    await send.click({ force: true });
+    arrive();
     await page.getByText("Message sent").waitFor();
+    assert.equal(sent.length, 3, "the message went out twice");
     assert.equal(
       await page.getByRole("textbox", { name: "Message" }).inputValue(),
       "",
@@ -293,6 +316,148 @@ const checks = {
       website: "",
     });
     assert.deepEqual(errors, []);
+    await close();
+  },
+
+  async "words typed before the page is awake are kept, and stay out of the address"() {
+    let wake;
+    const asleep = new Promise((done) => (wake = done));
+    const { page, errors, close } = await open("/", {
+      reducedMotion: "reduce",
+      before: (page) =>
+        page.route("**/assets/start-*.js", async (route) => {
+          await asleep;
+          await route.continue();
+        }),
+      waitUntil: "commit",
+    });
+    const name = page.getByLabel("Name");
+    await name.fill("Ada");
+    assert.equal(
+      await page.getByRole("button", { name: "Send message" }).isDisabled(),
+      true,
+    );
+    await name.press("Enter");
+    wake();
+    await page.waitForFunction(
+      () => !document.querySelector("form button").disabled,
+    );
+    await page.getByRole("textbox", { name: "Message" }).fill("Hello");
+    assert.equal(await name.inputValue(), "Ada");
+    assert.equal(new URL(page.url()).search, "");
+    assert.deepEqual(errors, []);
+    await close();
+  },
+
+  async "messages wait in their pipes while nobody looks, and never pile up"() {
+    const { page, errors, close } = await open("/");
+    const inbox = page.locator("[data-toy=inbox]");
+    const outside = () =>
+      page.evaluate(() => {
+        const toy = document.querySelector("[data-toy=inbox]");
+        const box = toy.getBoundingClientRect();
+        const middles = [...toy.querySelectorAll(".balls .m")]
+          .filter((marble) => marble.style.visibility !== "hidden")
+          .map((marble) => {
+            const { left, top, width, height } = marble.getBoundingClientRect();
+            return [left + width / 2 - box.left, top + height / 2 - box.top];
+          });
+        return {
+          all: middles.length,
+          lost: middles.filter(
+            ([x, y]) => x < 0 || y > box.height || x > box.width,
+          ),
+        };
+      });
+    await inbox.scrollIntoViewIfNeeded();
+    await page.waitForFunction(
+      () => document.querySelector("[data-toy=inbox] .balls .m"),
+      {},
+      { timeout: 15000 },
+    );
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(3500);
+    await inbox.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(5000);
+    let now = await outside();
+    assert.ok(now.all >= 6, JSON.stringify(now));
+    assert.deepEqual(now.lost, []);
+    // And somebody who presses a pipe as fast as they can.
+    await page.evaluate(() => {
+      const [pipe] = document.querySelectorAll("[data-toy=inbox] [data-send]");
+      for (let i = 0; i < 14; i++) pipe.click();
+    });
+    await page.waitForTimeout(4000);
+    now = await outside();
+    assert.deepEqual(now.lost, []);
+    assert.deepEqual(errors, []);
+    await close();
+  },
+
+  async "a shaken tray keeps its marbles, with and without movement"() {
+    await Promise.all(
+      ["no-preference", "reduce"].map(async (reducedMotion) => {
+        const { page, errors, close } = await open("/", {
+          width: 390,
+          height: 844,
+          reducedMotion,
+        });
+        const shake = page.locator("[data-shake]");
+        await shake.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(1000);
+        const rooms = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll("[data-toy=tray] [data-kind]")].map(
+              (room) => {
+                const box = room.querySelector("b").getBoundingClientRect();
+                return [
+                  ...document.querySelectorAll("[data-toy=tray] .balls .m"),
+                ].filter((marble) => {
+                  const { left, top, width, height } =
+                    marble.getBoundingClientRect();
+                  const x = left + width / 2;
+                  const y = top + height / 2;
+                  return (
+                    x > box.left &&
+                    x < box.right &&
+                    y > box.top &&
+                    y < box.bottom
+                  );
+                }).length;
+              },
+            ),
+          );
+        const before = await rooms();
+        await shake.evaluate((button) => {
+          for (let i = 0; i < 10; i++) button.click();
+        });
+        await page
+          .getByText("still in its own room")
+          .waitFor({ state: "attached" });
+        await page.waitForTimeout(3000);
+        assert.ok(before.every(Boolean), before.join());
+        assert.deepEqual(await rooms(), before, reducedMotion);
+        assert.deepEqual(errors, []);
+        await close();
+      }),
+    );
+  },
+
+  async "another page says so when its script does not arrive"() {
+    const lost = await open("/projects", {
+      before: (page) =>
+        page.route("**/assets/startApp-*.js", (route) => route.abort()),
+    });
+    await lost.page.getByText("This page did not load.").waitFor();
+    assert.equal(
+      await lost.page.getByRole("link", { name: "open the home page" }).count(),
+      1,
+    );
+    await lost.close();
+    // A slash at the end is the same page.
+    const { page, close } = await open("/projects/");
+    await page.locator(".film-card").first().waitFor();
+    assert.equal(await page.locator("#home-style").count(), 0);
     await close();
   },
 

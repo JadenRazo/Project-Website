@@ -8,8 +8,18 @@ import Contact from './Contact';
 import Hero from './Hero';
 import Projects from './Projects';
 import { switchLook, tellBrowser } from './look';
+import { useWayTo, type Part } from './parts';
 
 const RECORD = 'https://github.com/JadenRazo/sre-reference-app/blob/main/docs/chaos-experiments.md';
+
+/** Where the menu can lead on this page. The writing stands in the part "services". */
+const PARTS: Record<string, Part | undefined> = {
+  '#about': 'about',
+  '#projects': 'projects',
+  '#services': 'services',
+  '#writing': 'services',
+  '#contact': 'contact',
+};
 
 function LookSwitch() {
   return (
@@ -34,6 +44,11 @@ function useOwnerPages() {
 function Header() {
   const links = useSiteContent()['navigation-links'];
   const pages = useOwnerPages();
+  const wayTo = useWayTo();
+  const leads = ({ href }: { href: string }) => {
+    const part = PARTS[href];
+    return !part || Boolean(wayTo(part, ''));
+  };
   return (
     <header className="top">
       <div className="wrap">
@@ -41,7 +56,7 @@ function Header() {
           <SiteText entry="copy-navigation-bar-1" name="textf2888132b55cd3b7" />
         </a>
         <nav aria-label="Main">
-          {links.map((link) => (
+          {links.filter(leads).map((link) => (
             <a key={link.id} href={link.href}>
               {link.name}
             </a>
@@ -53,7 +68,7 @@ function Header() {
           ))}
         </nav>
         <LookSwitch />
-        <a className="btn small" href="#contact">
+        <a className="btn small" href={wayTo('contact', '/contact')}>
           <SiteText entry="copy-navigation-bar-1" name="text2b5c3d26721ae9c3" />
         </a>
       </div>
@@ -141,6 +156,7 @@ function Foot() {
 
 export default function Home() {
   const page = useSiteContent()['website-pages'].find((one) => one.id === 'home')!;
+  const wayTo = useWayTo();
   useEffect(tellBrowser, []);
   return (
     <>
@@ -153,7 +169,7 @@ export default function Home() {
         path="/"
       />
       <WebsiteDesign />
-      <a className="skip" href="#projects">
+      <a className="skip" href={wayTo('projects', '#top')}>
         Skip to the work
       </a>
       <Header />

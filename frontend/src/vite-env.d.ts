@@ -8,3 +8,8 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+interface Window {
+  /** Set by index.html: shows a way out when the script of a page does not arrive. */
+  pageFailed?: () => void;
+}
