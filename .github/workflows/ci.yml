@@ -140,6 +140,7 @@ jobs:
           node ../scripts/project-media/verify.mjs
           node ../scripts/project-media/verify-recovery.mjs
           node ../scripts/project-media/verify-startup.mjs
+          node ../scripts/project-media/verify-home.mjs
 
   weeniesmp:
     name: weeniesmp

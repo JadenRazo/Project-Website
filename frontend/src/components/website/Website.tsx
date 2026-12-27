@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSiteContent } from '../../lib/site-content';
 import { WEBSITE_ENTRIES, isWebsiteLink, websiteDesignVariables, type WebsitePage } from '../../../../raizhost/editor/website-kit';
-import '../../../../raizhost/editor/website.css';
 
 export function WebsiteDesign() {
   const document = useSiteContent();
