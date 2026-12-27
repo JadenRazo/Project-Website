@@ -11,8 +11,9 @@ types, bounds and select options; updates change state without replacing
 framework-owned structures. Repeated film names and categories share one value.
 
 Owners can edit the homepage headline, background, operating principles, contact
-copy and form labels, walkthrough copy, and About/Contact/Projects introductions.
-They can show or hide project categories and technology tags.
+copy and form labels, and About/Contact/Projects introductions. The walkthrough
+copy belongs to `/projects`, where the films are; owners can also show or hide
+project categories and technology tags there.
 Film activation, keyboard controls, playback, captions and evidence remain
 intact. Media replacement and recorded statements require a coordinated update;
 the editor does not expose arbitrary CSS/JavaScript or rewrite API-backed records.

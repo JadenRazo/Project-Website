@@ -326,14 +326,14 @@
   },
   "projects-page": {
     "title": "Engineering Projects",
-    "intro": "Public cloud, reliability, delivery, and developer-tooling work. Open a project to inspect its repository, implementation, and documented operational evidence."
+    "intro": "Public cloud, reliability, delivery, and developer-tooling work. Open a project to inspect its repository, implementation, and documented operational evidence.",
+    "moreTitle": "More projects"
   },
   "projects-home": {
     "eyebrow": "Selected Works",
     "title": "Featured",
     "accent": "Projects",
-    "inquiry": "Discuss this project",
-    "allProjects": "View All Projects"
+    "inquiry": "Discuss this project"
   },
   "project-settings": {
     "showTags": true,

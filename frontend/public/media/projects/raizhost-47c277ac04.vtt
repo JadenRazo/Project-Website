@@ -7,4 +7,4 @@ The experience. A visitor explores the RaizHost website and its examples. The fi
 The edit. The owner editor changes a bounded content file while the site’s design stays in code. This portion illustrates the documented editing contract.
 
 00:00:16.000 --> 00:00:24.000
-The delivery. Publishing creates a commit in the client’s repository. Its workflow builds the site, updates S3, and invalidates CloudFront. The public architecture record explains the boundaries.
+The delivery. Publishing creates a commit in the client’s repository. Its workflow builds the site, updates S3, and invalidates CloudFront. The state of the live platform is public at status.raizhost.com.

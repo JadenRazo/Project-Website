@@ -188,11 +188,11 @@ export const evidenceProjects: EvidenceProject[] = [
     name: 'RaizHost Architecture',
     discipline: 'Technical decision record',
     description:
-      'A public architecture record for the AWS platform behind RaizHost, including service choices, cost constraints, and operational boundaries.',
+      'A private architecture record for the AWS platform behind RaizHost, including service choices, cost constraints, and operational boundaries.',
     evidence:
-      'The record documents roughly ten sites and three applications at about $50 per month while clearly separating public evidence from private source.',
-    repo_url: 'https://github.com/JadenRazo/raizhost-architecture',
-    live_url: 'https://raizhost.com',
+      'The record itself is not public. The live status page shows how the websites and the client dashboard are running.',
+    repo_url: '',
+    live_url: 'https://status.raizhost.com',
     tags: ['AWS', 'CloudFront', 'Lambda', 'Graviton', 'Cost'],
     status: 'active',
   },
