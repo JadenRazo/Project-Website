@@ -105,7 +105,7 @@ export default function NotFound() {
             This path is not part of the current portfolio. Return to the engineering evidence or inspect the source directly on GitHub.
           </Description>
           <Actions>
-            <PrimaryLink to="/">
+            <PrimaryLink to="/" reloadDocument>
               <ArrowLeft size={18} aria-hidden="true" />
               Return home
             </PrimaryLink>

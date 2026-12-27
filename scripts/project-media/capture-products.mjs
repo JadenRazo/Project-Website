@@ -12,16 +12,21 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
 try {
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 820 },
-    deviceScaleFactor: 1,
-  })
-  await page.goto('https://raizhost.com', { waitUntil: 'networkidle' })
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  await page.screenshot({ path: `${out}/raizhost-wide.png` })
-  await page.setViewportSize({ width: 412, height: 820 })
-  await page.screenshot({ path: `${out}/raizhost-portrait.png` })
-  await page.close()
+  // The site keeps 10 px free for the scroll bar, which the picture leaves out.
+  for (const [name, width] of [['wide', 1280], ['portrait', 412]]) {
+    const page = await browser.newPage({
+      viewport: { width: width + 10, height: 820 },
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+      colorScheme: 'light',
+    })
+    await page.goto('https://raizhost.com', { waitUntil: 'networkidle' })
+    await page.screenshot({
+      path: `${out}/raizhost-${name}.png`,
+      clip: { x: 0, y: 0, width, height: 820 },
+    })
+    await page.close()
+  }
   const p = await browser.newPage({ viewport: { width: 1280, height: 820 } })
   const user = {
     id: 'demo-agent',

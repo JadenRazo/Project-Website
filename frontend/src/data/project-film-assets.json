@@ -1,12 +1,12 @@
 {
   "raizhost": {
-    "src": "/media/projects/raizhost-wide-61557d00fc.mp4",
-    "mobileSrc": "/media/projects/raizhost-portrait-a53ed6c8bb.mp4",
-    "poster": "/media/projects/raizhost-wide-a84f8da6b9.webp",
-    "mobilePoster": "/media/projects/raizhost-portrait-4797fb79cd.webp",
-    "captions": "/media/projects/raizhost-8cb38c407e.vtt",
-    "webmSrc": "/media/projects/raizhost-wide-692730350c.webm",
-    "mobileWebmSrc": "/media/projects/raizhost-portrait-64e41a62d0.webm"
+    "src": "/media/projects/raizhost-wide-47211be5e0.mp4",
+    "mobileSrc": "/media/projects/raizhost-portrait-50336a8dac.mp4",
+    "poster": "/media/projects/raizhost-wide-7402062dd3.webp",
+    "mobilePoster": "/media/projects/raizhost-portrait-78c22c935b.webp",
+    "captions": "/media/projects/raizhost-ecc801aaf1.vtt",
+    "webmSrc": "/media/projects/raizhost-wide-b0317a4b4e.webm",
+    "mobileWebmSrc": "/media/projects/raizhost-portrait-33f39bfe7d.webm"
   },
   "cloudcostmcp": {
     "src": "/media/projects/cloudcostmcp-wide-bf7e51d614.mp4",

@@ -1,25 +1,24 @@
 # Portfolio content editing
 
-This integration starts from the released project-card film revision
-`5ad54207574e8099c583fce3f9eed937600d2c1f`. It preserves the current cloud/DevOps
-design, all six films, media hashes, transcripts, playback controls and links.
-It does not restore the older Build/Create/Innovate opening.
+The editor covers the marble run home page (`docs/home-page.md`), the six films on
+`/projects` (`docs/project-films.md`) and the other pages.
 
 `raizhost/content-map.json` declares owner controls and `raizhost/content.json`
 is the source of editable copy. The React adapter accepts only declared paths,
 types, bounds and select options; updates change state without replacing
 framework-owned structures. Repeated film names and categories share one value.
 
-Owners can edit the homepage headline, background, operating principles, contact
-copy and form labels, walkthrough copy, and About/Contact/Projects introductions.
-They can show or hide project categories and technology tags.
+Owners can edit every text of the home page, its contact form labels, and the
+About/Contact/Projects introductions. The walkthrough
+copy belongs to `/projects`, where the films are; owners can also show or hide
+project categories and technology tags there.
 Film activation, keyboard controls, playback, captions and evidence remain
 intact. Media replacement and recorded statements require a coordinated update;
 the editor does not expose arbitrary CSS/JavaScript or rewrite API-backed records.
 
 The working preview uses memory routing and storage fallbacks inside the app's
 opaque iframe. The public site retains its normal router and persistent storage.
-Try interactions exercises the films and local form controls; submissions are
+Try interactions exercises the machines, the films and local form controls; submissions are
 disabled. Restart preview reapplies the saved draft.
 
 ## Proposed activation
