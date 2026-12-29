@@ -16,7 +16,9 @@ repairs; older code and routes are not permission for a redesign.
   review checks. Never expand the broken baseline to conceal a regression;
   remove repaired packages from it.
 - `.github/workflows/deploy-content.yml`: separate `live`-branch frontend release.
-  It qualifies the README's broad statement that checked-in workflows do not deploy.
+  It is the only checked-in workflow that deploys, and it deploys only the website.
+- `docs/diagrams/`: README pictures. The SVG files are the editable source; the PNG
+  files are made from them at twice the size. Change both together.
 
 ## Validation and side effects
 
