@@ -43,11 +43,11 @@ jobs:
       - name: Configure frontend-only deployment credentials
         uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
         with:
-          role-to-assume: arn:aws:iam::919651863281:role/raizcloud-site-portfolio-editor-deploy
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/raizcloud-site-portfolio-editor-deploy
           aws-region: us-east-1
       - name: Preserve current homepage and publish assets before HTML
         env:
-          SITE_BUCKET: raizcloud-site-portfolio-919651863281
+          SITE_BUCKET: raizcloud-site-portfolio-${{ secrets.AWS_ACCOUNT_ID }}
           SITE_DISTRIBUTION: E3IBFD7PQYBK8F
         run: |
           set -euo pipefail
