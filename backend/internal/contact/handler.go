@@ -1,6 +1,7 @@
 package contact
 
 import (
+	"crypto/sha256"
 	"net"
 	"net/http"
 	"regexp"
@@ -15,18 +16,18 @@ import (
 )
 
 type ContactRequest struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Subject  string `json:"subject"`
-	Message  string `json:"message"`
-	Website  string `json:"website"`
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	Subject string `json:"subject"`
+	Message string `json:"message"`
+	Website string `json:"website"`
 }
 
 type ContactSubmission struct {
 	ID        string    `gorm:"type:uuid;primaryKey;default:uuid_generate_v4()"`
 	Name      string    `gorm:"type:varchar(255);not null"`
 	Email     string    `gorm:"type:varchar(255);not null"`
-	Subject   string    `gorm:"type:varchar(500)"`
+	Subject   string    `gorm:"type:varchar(255)"`
 	Message   string    `gorm:"type:text;not null"`
 	IPAddress string    `gorm:"type:inet"`
 	CreatedAt time.Time `gorm:"autoCreateTime"`
@@ -36,21 +37,31 @@ func (ContactSubmission) TableName() string {
 	return "contact_submissions"
 }
 
+type fingerprint [sha256.Size]byte
+
+// rateLimitEntry is one address's message of the day. accepted stays empty until that message was saved or emailed.
 type rateLimitEntry struct {
-	count     int
+	accepted  fingerprint
 	windowEnd time.Time
 }
 
 type Handler struct {
 	db          *gorm.DB
 	emailConfig *EmailConfig
-	rateLimits  sync.Map
+	send        func(*EmailConfig, *EmailMessage) error
+	retryPause  time.Duration
+
+	mu         sync.Mutex
+	rateLimits map[string]rateLimitEntry
 }
 
 func NewHandler(db *gorm.DB, emailCfg *EmailConfig) *Handler {
 	h := &Handler{
 		db:          db,
 		emailConfig: emailCfg,
+		send:        SendEmail,
+		retryPause:  time.Second,
+		rateLimits:  make(map[string]rateLimitEntry),
 	}
 	go h.cleanupRateLimits()
 	return h
@@ -94,7 +105,9 @@ func (h *Handler) HandleContactForm(c *gin.Context) {
 	}
 
 	clientIP := c.ClientIP()
-	if !h.checkRateLimit(clientIP) {
+	message := messageFingerprint(&req)
+	allowed, accepted := h.takeTurn(clientIP, message)
+	if !allowed && !accepted {
 		c.JSON(http.StatusTooManyRequests, gin.H{
 			"success": false,
 			"error":   "Too many submissions. Please try again later.",
@@ -102,6 +115,28 @@ func (h *Handler) HandleContactForm(c *gin.Context) {
 		return
 	}
 
+	// The same message again means that our first answer never arrived. It is already with us.
+	if allowed {
+		if !h.deliver(&req, clientIP, message) {
+			h.giveTurnBack(clientIP)
+			c.JSON(http.StatusServiceUnavailable, gin.H{
+				"success": false,
+				"error":   "Your message could not be sent. Please try again, or write to contact@jadenrazo.dev.",
+			})
+			return
+		}
+		h.markAccepted(clientIP, message)
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"message": "Message sent successfully",
+	})
+}
+
+// deliver saves and emails the message. It is true only when at least one of the two worked.
+func (h *Handler) deliver(req *ContactRequest, clientIP string, message fingerprint) bool {
+	saved := false
 	if h.db != nil {
 		submission := ContactSubmission{
 			Name:      req.Name,
@@ -111,33 +146,43 @@ func (h *Handler) HandleContactForm(c *gin.Context) {
 			IPAddress: clientIP,
 		}
 		if err := h.db.Create(&submission).Error; err != nil {
-			logger.Error("Failed to save contact submission", "error", err)
+			logger.Error("Failed to save contact submission: ", err)
+		} else {
+			saved = true
 		}
 	}
 
-	if h.emailConfig != nil && h.emailConfig.IsConfigured() {
-		emailMsg := &EmailMessage{
-			Name:    req.Name,
-			Email:   req.Email,
-			Subject: req.Subject,
-			Message: req.Message,
+	if h.emailConfig == nil || !h.emailConfig.IsConfigured() {
+		if saved {
+			logger.Warn("Contact submission saved, but nobody was told: email is not configured")
+		} else {
+			logger.Error("Contact submission lost: it could not be saved, and email is not configured")
 		}
-		if err := SendEmail(h.emailConfig, emailMsg); err != nil {
-			logger.Error("Failed to send contact email", "error", err, "from", req.Email)
-		}
+		return saved
+	}
+
+	email := &EmailMessage{
+		Name:    req.Name,
+		Email:   req.Email,
+		Subject: req.Subject,
+		Message: req.Message,
+		Key:     emailKey(message, time.Now()),
+	}
+	// In production the server is paused as soon as it has answered, so a try in the background would never run.
+	err := h.send(h.emailConfig, email)
+	if err != nil {
+		time.Sleep(h.retryPause)
+		err = h.send(h.emailConfig, email)
+	}
+	if err == nil {
+		return true
+	}
+	if saved {
+		logger.Error("Contact submission saved, but nobody was told: its email failed twice: ", err)
 	} else {
-		logger.Info("Contact form submission (email not configured)",
-			"name", req.Name,
-			"email", req.Email,
-			"subject", req.Subject,
-			"message_length", len(req.Message),
-		)
+		logger.Error("Contact submission lost: it could neither be saved nor emailed: ", err)
 	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"success": true,
-		"message": "Message sent successfully",
-	})
+	return saved
 }
 
 func validateContactRequest(req *ContactRequest) []string {
@@ -157,7 +202,7 @@ func validateContactRequest(req *ContactRequest) []string {
 		errs = append(errs, "Invalid email address")
 	} else if isDisposableEmail(req.Email) {
 		errs = append(errs, "Disposable email addresses are not allowed")
-	} else if !hasValidMX(req.Email) {
+	} else if !acceptsMail(req.Email) {
 		errs = append(errs, "Email domain does not accept mail")
 	}
 
@@ -169,8 +214,9 @@ func validateContactRequest(req *ContactRequest) []string {
 		errs = append(errs, "Message must be 5000 characters or fewer")
 	}
 
-	if len(req.Subject) > 500 {
-		errs = append(errs, "Subject must be 500 characters or fewer")
+	// The column holds 255. A longer one could never be saved.
+	if len(req.Subject) > 255 {
+		errs = append(errs, "Subject must be 255 characters or fewer")
 	}
 
 	if len(errs) == 0 {
@@ -215,6 +261,9 @@ func isDisposableEmail(email string) bool {
 	domain := strings.ToLower(parts[1])
 	return disposableDomains[domain]
 }
+
+// acceptsMail asks the name servers. Tests replace it.
+var acceptsMail = hasValidMX
 
 func hasValidMX(email string) bool {
 	parts := strings.SplitN(email, "@", 2)
@@ -301,45 +350,50 @@ func detectSpam(req *ContactRequest) string {
 	return ""
 }
 
-func (h *Handler) checkRateLimit(ip string) bool {
+func messageFingerprint(req *ContactRequest) fingerprint {
+	return sha256.Sum256([]byte(strings.Join([]string{req.Name, req.Email, req.Subject, req.Message}, "\x00")))
+}
+
+const messageWindow = 24 * time.Hour
+
+// takeTurn reserves this address's one message a day. accepted means that this very message is already with us.
+func (h *Handler) takeTurn(ip string, message fingerprint) (allowed, accepted bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	now := time.Now()
-	maxPerDay := 1
-
-	val, loaded := h.rateLimits.Load(ip)
-	if !loaded {
-		h.rateLimits.Store(ip, &rateLimitEntry{
-			count:     1,
-			windowEnd: now.Add(24 * time.Hour),
-		})
-		return true
+	if entry, ok := h.rateLimits[ip]; ok && now.Before(entry.windowEnd) {
+		return false, entry.accepted == message
 	}
+	h.rateLimits[ip] = rateLimitEntry{windowEnd: now.Add(messageWindow)}
+	return true, false
+}
 
-	entry := val.(*rateLimitEntry)
-	if now.After(entry.windowEnd) {
-		entry.count = 1
-		entry.windowEnd = now.Add(24 * time.Hour)
-		return true
+// giveTurnBack lets the visitor try again after a failure of ours.
+func (h *Handler) giveTurnBack(ip string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.rateLimits, ip)
+}
+
+func (h *Handler) markAccepted(ip string, message fingerprint) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if entry, ok := h.rateLimits[ip]; ok {
+		entry.accepted = message
+		h.rateLimits[ip] = entry
 	}
-
-	if entry.count >= maxPerDay {
-		return false
-	}
-
-	entry.count++
-	return true
 }
 
 func (h *Handler) cleanupRateLimits() {
 	ticker := time.NewTicker(10 * time.Minute)
 	defer ticker.Stop()
-	for range ticker.C {
-		now := time.Now()
-		h.rateLimits.Range(func(key, value interface{}) bool {
-			entry := value.(*rateLimitEntry)
+	for now := range ticker.C {
+		h.mu.Lock()
+		for ip, entry := range h.rateLimits {
 			if now.After(entry.windowEnd) {
-				h.rateLimits.Delete(key)
+				delete(h.rateLimits, ip)
 			}
-			return true
-		})
+		}
+		h.mu.Unlock()
 	}
 }
