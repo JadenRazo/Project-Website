@@ -451,7 +451,7 @@ func setDefaults(config *Config) {
 		config.Contact.SMTPPort = 587
 	}
 	if config.Contact.ContactToEmail == "" {
-		config.Contact.ContactToEmail = "jadenrazo@yahoo.com"
+		config.Contact.ContactToEmail = "contact@jadenrazo.dev"
 	}
 
 	if len(config.AllowedOrigins) == 0 {

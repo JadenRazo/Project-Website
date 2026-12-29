@@ -28,7 +28,9 @@ Keep only approved production code there so an owner wording change cannot also
 release pending work from `main`. Provision the narrowly scoped OIDC role
 `raizcloud-site-portfolio-editor-deploy` from the operations proposal, restricted
 to this repository's `live` branch and the existing portfolio bucket/distribution.
-Then activate `deploy-content.yml`, verify its exact first deployment, and attach
+Store the AWS account number as the repository secret `AWS_ACCOUNT_ID`; the
+workflow needs it for the role and the bucket. Then activate
+`deploy-content.yml`, verify its exact first deployment, and attach
 `JadenRazo/Project-Website` / `live` to the portfolio tenant in the editor.
 
 Content directory: `raizhost`. Uploads: `frontend/public/uploads`, URL prefix
