@@ -12,14 +12,20 @@ on:
       - frontend/**
       - raizhost/**
       - .github/workflows/deploy-content.yml
+      # A photo goes live with the Publish that uses it. Without this line every photo
+      # that is added starts a deploy of its own, and the Publish waits for all of them.
+      - "!frontend/public/uploads/**"
 
 permissions:
   contents: read
   id-token: write
 
+# One release at a time, in the order they came. `queue: max` lets every publish
+# wait its turn; without it a newer one cancels the one that is waiting.
 concurrency:
   group: deploy-live-portfolio
   cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:
@@ -49,11 +55,36 @@ jobs:
         env:
           SITE_BUCKET: raizcloud-site-portfolio-${{ secrets.AWS_ACCOUNT_ID }}
           SITE_DISTRIBUTION: E3IBFD7PQYBK8F
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p rollback
           aws s3api head-object --bucket "${SITE_BUCKET}" --key index.html > rollback/index.metadata.json
           PREVIOUS_ETAG=$(jq -r .ETag rollback/index.metadata.json)
+          # A repeated run, or one that GitHub starts out of order, would put an older
+          # website back. The live homepage carries its commit, which tells them apart.
+          LIVE_COMMIT=$(jq -r '.Metadata.commit // empty' rollback/index.metadata.json)
+          if [ -n "${LIVE_COMMIT}" ] && [ "${LIVE_COMMIT}" != "${GITHUB_SHA}" ]; then
+            # Without an answer this stops here, before anything is changed, and the update can be
+            # tried again. Only a clear "no such commit" lets it go on: then the history was rewritten.
+            RELATION=""
+            for WAIT in 3 10 0; do
+              if RELATION=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${GITHUB_SHA}...${LIVE_COMMIT}" --jq .status 2>"${RUNNER_TEMP}/compare-error"); then break; fi
+              RELATION=""
+              if grep -q 'HTTP 404' "${RUNNER_TEMP}/compare-error"; then RELATION="not in this repository"; break; fi
+              sleep "${WAIT}"
+            done
+            if [ -z "${RELATION}" ]; then
+              cat "${RUNNER_TEMP}/compare-error"
+              echo "::error::GitHub did not say which update is newer. Nothing was changed. Try again."
+              exit 1
+            fi
+            echo "The live website is ${RELATION} (${LIVE_COMMIT})."
+            if [ "${RELATION}" = ahead ]; then
+              echo "::error::The website already has a newer update that contains this one."
+              exit 1
+            fi
+          fi
           aws s3api get-object --bucket "${SITE_BUCKET}" --key index.html \
             --if-match "${PREVIOUS_ETAG}" rollback/index.html > rollback/index.get.json
           aws s3 sync frontend/build/assets/ "s3://${SITE_BUCKET}/assets/" \
@@ -66,11 +97,17 @@ jobs:
           fi
           aws s3api put-object --bucket "${SITE_BUCKET}" --key index.html \
             --body frontend/build/index.html --content-type 'text/html' \
-            --cache-control 'no-cache,max-age=0,must-revalidate' --if-match "${PREVIOUS_ETAG}"
+            --cache-control 'no-cache,max-age=0,must-revalidate' --if-match "${PREVIOUS_ETAG}" \
+            --metadata "commit=${GITHUB_SHA}"
           # Retain old fingerprinted assets for open browser tabs and rollback.
           # Preserve runtime env-config.js and unrelated public objects. This job
           # never touches APIs, the messaging origin, DNS or databases.
           aws cloudfront create-invalidation --distribution-id "${SITE_DISTRIBUTION}" --paths '/*'
+      # A finished upload is not yet what people see: the edge may still hold the old
+      # page. This asks for the homepage at its normal address until it is the one
+      # built here, and fails after two minutes. Nothing is deleted before or after.
+      - name: The public homepage is the one that was built
+        run: node scripts/ci/check-public-pages.mjs --site https://jadenrazo.dev --dist frontend/build --pages /
       - name: Retain exact homepage rollback
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

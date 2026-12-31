@@ -38,8 +38,10 @@ inspect them before use and preserve other sessions' services.
 manual runs on `live` can publish to S3 and invalidate CloudFront. Preserve
 conditional homepage replacement, retained rollback bytes, assets-before-HTML
 ordering, old assets and runtime configuration. Deployment must stay within its
-frontend authority, without changing APIs, DNS or databases. A green build does
-not prove publication or live availability.
+frontend authority, without changing APIs, DNS or databases. After a release the
+workflow compares the public homepage with the built one
+(`scripts/ci/check-public-pages.mjs`, the same file as in JadenRazo/raizhost). A
+green build alone does not prove publication or live availability.
 
 Maintain `AGENTS.md`, preserve concurrent edits and do not load legacy instruction
 files. Docs explain purpose and action; PRs explain the concrete behavior change,
