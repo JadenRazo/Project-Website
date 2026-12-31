@@ -120,6 +120,9 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Check of the public homepage after a release
+        working-directory: scripts/ci
+        run: node --test check-public-pages.test.mjs
       - name: Install project media QA
         working-directory: scripts/project-media
         run: npm ci
